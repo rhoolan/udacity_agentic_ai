@@ -1,0 +1,25 @@
+# Secrets: never commit the API key
+.env
+.env.*
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# SQLite database, rebuilt from scratch on every run
+munder_difflin.db
+*.db-journal
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code personal settings
+.claude/settings.local.json
