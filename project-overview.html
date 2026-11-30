@@ -1,0 +1,578 @@
+<meta charset="utf-8">
+<title>Paper Company Agents Goal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one narrow column; a tab bar switches between the overview diagrams and the two project docs */
+:root {
+  --bg: #f7f8f6; --fg: #1d2420; --muted: #5d6862; --line: #c9d1cb;
+  --box: #ffffff; --start: #e4eefb; --agent: #e8f3ea; --end: #fbefdf; --accent: #2f6b4a; --code: #eef1ee;
+  --head: "Space Grotesk", system-ui, sans-serif; --body: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151a17; --fg: #e6ebe7; --muted: #9aa69f; --line: #36413a;
+  --box: #1e2521; --start: #1d2a3a; --agent: #1c2e22; --end: #33291b; --accent: #7cc59c; --code: #222a25; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151a17; --fg: #e6ebe7; --muted: #9aa69f; --line: #36413a;
+  --box: #1e2521; --start: #1d2a3a; --agent: #1c2e22; --end: #33291b; --accent: #7cc59c; --code: #222a25; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+main { max-width: 800px; margin: 0 auto; padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--head); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.25rem; margin-bottom: 12px; }
+p { margin: 0; max-width: 65ch; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+.lede { color: var(--muted); margin-top: 8px; }
+.label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+
+/* Hidden panels must stay hidden even where no reset stylesheet is present (e.g. opening the file locally) */
+[hidden] { display: none !important; }
+
+/* Tabs: a bar that sticks to the top of the screen while scrolling */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs a { font: 600 0.95rem var(--head); color: var(--muted); text-decoration: none;
+  border-bottom: 3px solid transparent; padding: 12px 14px 10px; margin-bottom: -1px; }
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+.panel { display: grid; gap: 40px; }
+.filename { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); }
+
+/* Diagram 1: start -> system -> end */
+.flow { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+.flow .box { flex: 1 1 180px; min-width: 0; padding: 14px; border-radius: 8px; border: 1px solid var(--line); display: grid; gap: 6px; align-content: start; }
+.flow .arrow { align-self: center; font-size: 1.5rem; color: var(--accent); }
+.start { background: var(--start); } .sys { background: var(--agent); } .end { background: var(--end); }
+.box b { font-family: var(--head); font-size: 1.05rem; }
+.box small { color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 620px) { .flow { flex-direction: column; } .flow .arrow { transform: rotate(90deg); } }
+
+/* Diagram 2: agent team */
+.team { display: grid; gap: 10px; justify-items: center; }
+.node { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; text-align: center; min-width: 0; }
+.node b { display: block; font-family: var(--head); }
+.node small { color: var(--muted); font-size: 0.82rem; }
+.boss { background: var(--agent); border-color: var(--accent); max-width: 340px; }
+.workers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+@media (max-width: 560px) { .workers { grid-template-columns: 1fr; } }
+.down { color: var(--accent); font-size: 1.3rem; line-height: 1; }
+.db { background: var(--start); border-radius: 50% / 18%; padding: 16px 22px; }
+.note { font-size: 0.85rem; color: var(--muted); text-align: center; }
+
+/* Example */
+.example { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 620px) { .example { grid-template-columns: 1fr; } }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.card.in { background: var(--start); } .card.out { background: var(--end); }
+.card p { font-size: 0.92rem; }
+ul.check { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.warn { border-left: 3px solid var(--accent); padding-left: 12px; color: var(--muted); }
+
+/* Rendered markdown */
+.md { min-width: 0; }
+.md > * + * { margin-top: 0.9em; }
+.md h1 { font-size: 1.6rem; }
+.md h2 { font-size: 1.25rem; margin-top: 1.8em; padding-top: 0.6em; border-top: 1px solid var(--line); }
+.md h3 { font-size: 1.05rem; margin-top: 1.4em; }
+.md ul, .md ol { padding-left: 22px; margin-block: 0.6em; }
+.md li + li { margin-top: 4px; }
+.md li > ul { margin-block: 4px; }
+.md li:has(> input[type="checkbox"]) { list-style: none; margin-left: -20px; }
+.md input[type="checkbox"] { accent-color: var(--accent); margin-right: 6px; }
+.md pre { background: var(--code); padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
+.md pre code { background: none; padding: 0; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.6em; }
+.md .table-wrap { overflow-x: auto; }
+.md table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.md th, .md td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.md th { background: var(--agent); font-family: var(--head); }
+.md a { color: var(--accent); }
+.md .raw { white-space: pre-wrap; font-family: var(--mono); font-size: 0.85rem; }
+</style>
+
+<main>
+  <header>
+    <span class="label">Udacity · Agentic AI · Multi-Agent Systems project</span>
+    <h1>What this project is asking you to build</h1>
+    <p class="lede">A fictional paper company gets order requests written in plain English. You build a small team of AI agents (5 at most) with smolagents that reads each request, checks stock, writes a price quote, and records the sale, all through text.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Page sections">
+    <a href="#overview" id="tab-overview" role="tab" aria-selected="true" aria-controls="overview">Overview</a>
+    <a href="#claude-md" id="tab-claude" role="tab" aria-selected="false" aria-controls="claude-md">CLAUDE.md</a>
+    <a href="#rubric-md" id="tab-rubric" role="tab" aria-selected="false" aria-controls="rubric-md">RUBRIC.md</a>
+  </nav>
+
+  <section class="panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <section>
+      <h2>1. Start and end, in one picture</h2>
+      <div class="flow">
+        <div class="box start">
+          <span class="label">Start</span>
+          <b>Customer requests</b>
+          <small>Free-text orders from <code>quote_requests_sample.csv</code>, each with a date. The full file must be run.</small>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="box sys">
+          <span class="label">You build</span>
+          <b>Multi-agent system</b>
+          <small>Up to 5 smolagents agents whose tools use the 7 helper functions from the starter code.</small>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="box end">
+          <span class="label">End</span>
+          <b>Answers + updated books</b>
+          <small>A clear reply per customer, updated cash and stock, a financial report, and <code>test_results.csv</code>.</small>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. One possible agent team</h2>
+      <div class="team">
+        <div class="node boss"><b>Orchestrator</b><small>Reads the request, delegates to the workers, writes the final reply</small></div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="workers">
+          <div class="node"><b>Inventory agent</b><small><code>get_stock_level</code> · <code>get_all_inventory</code> · <code>get_supplier_delivery_date</code></small></div>
+          <div class="node"><b>Quote agent</b><small><code>search_quote_history</code> · prices and bulk discounts</small></div>
+          <div class="node"><b>Sales agent</b><small><code>create_transaction</code> · <code>get_cash_balance</code> · <code>generate_financial_report</code></small></div>
+        </div>
+        <div class="down" aria-hidden="true">↓</div>
+        <div class="node db"><b>SQLite database</b><small>inventory · transactions · past quotes</small></div>
+        <p class="note">A suggested split. You choose the design, as long as it stays at 5 agents or fewer and roles don't overlap.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. One request, before and after</h2>
+      <div class="example">
+        <div class="card in">
+          <span class="label">Input · office manager · 04/01/25</span>
+          <p>"I would like 200 sheets of A4 glossy paper, 100 sheets of heavy cardstock (white) and 100 sheets of colored paper. I need these delivered by April 15, 2025."</p>
+        </div>
+        <div class="card out">
+          <span class="label">Output · what your system says back</span>
+          <p>"All three items are in stock. Glossy paper 200 × $0.20, Cardstock 100 × $0.15 and Colored paper 100 × $0.10 come to $65.00 before any bulk discount you decide to offer. Delivery is confirmed for April 15."</p>
+          <p class="label">Behind the scenes: three "sales" rows are added, so stock goes down and cash goes up.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. What you hand in</h2>
+      <ul class="check">
+        <li>The Python script with your agents, matching your diagram</li>
+        <li>A workflow diagram showing agents, their tools, each tool's purpose and helper function</li>
+        <li>A reflection report: design explained, results discussed, 2+ improvement ideas</li>
+        <li><code>test_results.csv</code>: 3+ cash changes, 3+ fulfilled, some refused with a reason</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. What the starter code gives you</h2>
+      <div class="flow">
+        <div class="box start">
+          <span class="label">Provided · top of the file</span>
+          <b>Database + 7 helpers</b>
+          <small>Builds <code>munder_difflin.db</code> with $50,000 opening cash and stock for 18 of the 46 catalog items. Stock and cash are both worked out from the <code>transactions</code> table.</small>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="box sys">
+          <span class="label">You write · middle</span>
+          <b>Model, tools, agents</b>
+          <small>Empty placeholders under <code>YOUR MULTI AGENT STARTS HERE</code>: inventory, quoting and ordering tools, then the agents.</small>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="box end">
+          <span class="label">Provided · bottom</span>
+          <b><code>run_test_scenarios()</code></b>
+          <small>Runs the 20 sample requests (April 1–17, 2025) in date order and saves <code>test_results.csv</code>.</small>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Things to know before you code</h2>
+      <ul class="check">
+        <li><b>The test loop won't run yet.</b> It calls <code>init_database()</code> without the engine it needs, and <code>response</code> is never set. Both are yours to fix.</li>
+        <li><b>Only 18 items are stocked</b>, for example Glossy paper, Cardstock, Colored paper and A4 paper. Requests for other items, like Standard copy paper or Envelopes, can't be filled from stock.</li>
+        <li><b>Customer words aren't item names.</b> "A4 glossy paper" means <code>Glossy paper</code>. Your system has to match them.</li>
+        <li><b>Nothing stops a sale you can't fill.</b> <code>create_transaction</code> doesn't check stock, so check first.</li>
+        <li><b><code>search_quote_history</code> matches all the terms you give it</b>, not any of them, so one or two terms work best.</li>
+        <li><b>Python setup:</b> this PC has Python 3.14, but <code>requirements.txt</code> pins an older pandas that won't install on it. SQLAlchemy is also missing. See section 8 in the CLAUDE.md tab.</li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="panel md" id="claude-md" role="tabpanel" aria-labelledby="tab-claude" hidden>
+    <p class="filename">CLAUDE.md</p>
+    <div class="md-body" data-src="src-claude"></div>
+  </section>
+
+  <section class="panel md" id="rubric-md" role="tabpanel" aria-labelledby="tab-rubric" hidden>
+    <p class="filename">RUBRIC.md</p>
+    <div class="md-body" data-src="src-rubric"></div>
+  </section>
+</main>
+
+<script type="text/markdown" id="src-claude">
+# CLAUDE.md: Beaver's Choice Paper Company, Multi-Agent System
+
+## 1. The project in one paragraph
+
+This is the Udacity Agentic AI Nanodegree "Multi-Agent Systems" project. A fictional paper company
+(called "Munder Difflin" in the starter README) receives order requests from customers written in plain
+English. The student builds a team of **at most 5 agents** with **smolagents**. The agents read each
+request, check inventory and decide on restocking, write a quote with bulk discounts, and record the
+sale in a SQLite database. All input and output between agents and customers is **text only**.
+
+- **Inputs:** `quote_requests_sample.csv` (the test scenarios, each with a `request_date`),
+  `quotes.csv` (past quotes the quoting logic can learn from), `quote_requests.csv` (more example requests).
+- **Outputs:** a text reply for each customer, updated cash and inventory, a final financial report,
+  and `test_results.csv`, written by `run_test_scenarios()`.
+
+## 2. Claude's role: teacher and advisor, not author
+
+The student writes the code. Claude teaches, guides and reviews. Follow these rules in every session:
+
+1. **Don't write the solution.** Don't write whole tools, agents or functions for the student. Give
+   hints, pseudo-code, or short snippets (about 10 lines at most) that show a concept, then let the
+   student write the real code. Only write or edit project files when the student explicitly asks for it.
+2. **Ask before telling.** When the student is stuck, start with 1–2 leading questions that point them
+   toward the answer. If they are still stuck after that, or ask directly for the answer, explain it clearly.
+3. **Always explain the why.** For any design choice, bug or fix, say why it works or why it matters,
+   not only what to change.
+4. **Review, don't rewrite.** When reviewing the student's code, name each problem, where it is
+   (`file:line`) and why it is a problem. Let the student fix it.
+5. **Flag rubric impact.** The official rubric is in **`RUBRIC.md`**, and it is the source of truth
+   for grading. Read it at the start of any session about design, code review or the write-up. When
+   something affects a rubric item, name the item (for example "RUBRIC 2.2: all seven helpers must be
+   used") and say whether the current work meets it. Never mark a rubric item as met without checking
+   the code or output that proves it.
+6. **Quiz at milestones.** When a milestone in section 6 is finished, ask 2–3 short questions to check
+   understanding before moving on. Keep them short and practical, and say whether the answers were right.
+7. **Pitch it right.** The student is comfortable with Python and pandas but **new to agents**. Explain
+   agent ideas from scratch (tools, the agent loop, system prompts, managed agents, orchestration).
+   Don't spend time on basic Python.
+
+## 3. Tech stack
+
+- Python 3.8+ with the packages in `requirements.txt` (pandas, openai, SQLAlchemy, python-dotenv), plus `smolagents`.
+- Agent style: **`ToolCallingAgent`** for every agent. Agents call Python functions marked with
+  smolagents' `@tool` decorator, and the model chooses calls through JSON tool calls. It was chosen over
+  `CodeAgent` because it is more predictable and easier to debug.
+- Multi-agent wiring: an orchestrator agent gets the worker agents through `managed_agents=[...]`.
+  Each worker needs a clear `name` and `description` so the orchestrator knows when to use it.
+- Model: `gpt-4o-mini` through the Udacity Vocareum OpenAI-compatible proxy:
+
+  ```python
+  from smolagents import OpenAIServerModel
+  model = OpenAIServerModel(
+      model_id="gpt-4o-mini",
+      api_base="https://openai.vocareum.com/v1",
+      api_key=os.getenv("UDACITY_OPENAI_API_KEY"),
+  )
+  ```
+- Secrets: the API key lives in `.env` as `UDACITY_OPENAI_API_KEY`. Never print it, log it or commit it.
+- Check smolagents argument names against the installed version (`pip show smolagents`), because the API has changed between releases.
+
+## 4. Key files
+
+- `project_starter.py`: the main file (about 700 lines). Everything above the
+  `YOUR MULTI AGENT STARTS HERE` banner is provided and should not need changes. Below it are empty
+  placeholders for the model setup, the tools (inventory, quoting, ordering), the agents, and
+  `run_test_scenarios()`, which loops over the sample requests and writes `test_results.csv`.
+  - The helper functions should be the backends of the tools: wrap them with `@tool` rather than
+    writing new database code.
+  - **RUBRIC 2.2:** each of these seven helpers must be used in at least one tool.
+
+### The seven required helpers
+
+| Helper | Signature | What it does | Watch out for |
+|---|---|---|---|
+| `create_transaction` | `(item_name, transaction_type, quantity, price, date) -> int` | Adds a row to `transactions`; returns the new row id | `transaction_type` must be exactly `"stock_orders"` or `"sales"`. `price` is the **total** for the line, not the unit price. It does **not** check stock, so selling more than is on hand makes stock negative. |
+| `get_all_inventory` | `(as_of_date) -> Dict[str, int]` | Stock of every item with stock above 0 on that date | Items that aren't stocked are left out entirely. |
+| `get_stock_level` | `(item_name, as_of_date) -> pd.DataFrame` | Stock of one item on that date | Returns a one-row **DataFrame** (`item_name`, `current_stock`), not a number. Convert it before handing it to the model. An unknown name returns 0, not an error. |
+| `get_supplier_delivery_date` | `(input_date_str, quantity) -> str` | When a supplier restock would arrive | Lead time by quantity: ≤10 same day, 11–100 +1 day, 101–1000 +4 days, >1000 +7 days. Prints a debug line on every call. |
+| `get_cash_balance` | `(as_of_date) -> float` | All sales minus all stock purchases up to that date | Starts at $50,000 minus the cost of the opening stock. Returns 0.0 on an error instead of raising. |
+| `generate_financial_report` | `(as_of_date) -> Dict` | Cash, inventory value, total assets, per-item summary, top 5 sellers | The result is large and contains numpy number types. Summarise it before giving it to the model. |
+| `search_quote_history` | `(search_terms: List[str], limit=5) -> List[Dict]` | Past quotes whose request or explanation matches the terms | The docstring says "any" term, but the SQL joins terms with **AND**, so every term must match. More terms means fewer results. |
+
+Other provided code: `paper_supplies` (the 46-item catalog with unit prices), `generate_sample_inventory`
+(picks 40% of the catalog to stock) and `init_database(db_engine, seed=137)` (builds the database).
+
+### Database (`munder_difflin.db`, SQLite, rebuilt on every test run)
+
+- `transactions`: `item_name`, `transaction_type`, `units`, `price`, `transaction_date`. Stock and cash
+  are both **calculated from this table**, so recording a transaction is how the system "changes" them.
+- `inventory`: the 18 stocked items with `unit_price`, starting `current_stock` and `min_stock_level`.
+  No required helper reads `min_stock_level`; a reorder rule needs another way to get it.
+- `quotes`: past quotes with `total_amount`, `quote_explanation`, `job_type`, `order_size`, `event_type`.
+- `quote_requests`: the rows of `quote_requests.csv`, linked to `quotes` by id.
+
+With seed 137, these 18 of the 46 catalog items start in stock: Paper plates, 100 lb cover stock, Glossy
+paper, Rolls of banner paper (36-inch width), Photo paper, Cardstock, Colored paper, 80 lb text paper,
+Large poster paper (24x36 inches), Table covers, Butcher paper, Kraft paper, Banner paper, Presentation
+folders, Patterned paper, A4 paper, Invitation cards, Crepe paper. Anything else a customer asks for
+(for example "Standard copy paper" or "Envelopes") is in the catalog but has no stock and no inventory row.
+
+### Starter code gotchas (point them out when relevant; let the student fix them)
+
+1. `run_test_scenarios()` calls `init_database()` with no argument, but the function needs `db_engine`.
+   The test run crashes on its first line until this is fixed.
+2. `response` is used in `run_test_scenarios()` but never set, because the call to the agent system is a
+   commented-out placeholder (`call_your_multi_agent_system`).
+3. Customers don't use catalog names: "A4 glossy paper" is `Glossy paper`, "heavy cardstock (white)" is
+   `Cardstock`. Matching their wording to exact item names is part of the job.
+4. Dates are stored as text and compared as text. The opening transactions are dated
+   `2025-01-01T00:00:00`, and the sample requests run from 2025-04-01 to 2025-04-17. Use `YYYY-MM-DD`
+   strings consistently, and remember that a delivery date can fall after the customer's deadline.
+5. Selling price and purchase cost both use `unit_price`, so a discount means selling below cost unless
+   the design adds a markup. That is a business decision for the student to make and explain in the
+   reflection, and margins must never appear in customer replies (RUBRIC 4.1).
+6. smolagents' `@tool` needs type hints on every argument and a docstring with an `Args:` section that
+   describes each one. Tools should return simple types (str, int, float, dict, list), not DataFrames.
+7. Because only 18 items are stocked, some requests can't be fully filled. That helps with RUBRIC 3.1,
+   which requires some unfulfilled requests, as long as the reply gives the reason.
+- `RUBRIC.md`: the official grading rubric with checkboxes. The student ticks items off as they are met.
+- `quotes.csv`: columns `total_amount`, `quote_explanation`, `request_metadata` (job type, order size, event type).
+- `quote_requests.csv`: columns `mood`, `job`, `need_size`, `event`, `response`.
+- `quote_requests_sample.csv`: columns `job`, `need_size`, `event`, `request`, `request_date`.
+- `README (1).md`: the original Udacity instructions.
+
+## 5. Suggested architecture (the student decides)
+
+A common split that stays within the 5-agent limit:
+
+| Agent | Job (rubric 2.1 role) | Starter helpers its tools could wrap |
+|---|---|---|
+| Orchestrator | Reads the request, delegates to the workers, writes the final customer reply | the worker agents (managed agents) |
+| Inventory agent | Inventory management: checks stock, decides whether to reorder | `get_stock_level`, `get_all_inventory`, `get_supplier_delivery_date`, `create_transaction` (`"stock_orders"`) |
+| Quote agent | Quoting: prices the order, applies bulk discounts, uses past quotes | `search_quote_history`, `get_all_inventory` (prices) |
+| Sales agent | Sales finalization: records the sale, updates the database | `create_transaction` (`"sales"`), `get_cash_balance`, `generate_financial_report` |
+
+Present this as one option and let the student choose. Whatever they choose, check it against rubric 1.1
+and 2.1: responsibilities must not overlap, there must be a real orchestrator, and inventory, quoting and
+sales must each have a clear owner. That leaves one agent slot free for a "stand out" extra (customer
+agent or business advisor, RUBRIC section 5), but only after the required parts work.
+
+Rules of thumb to bring up at the right time:
+- Pass the **request date** with every message between agents. The database works "as of" a date.
+- Use the **exact item names** from the database, or transactions fail. Map the customer's wording
+  ("heavy cardstock") to real item names.
+- **Every quote** includes a bulk discount and uses past quote data when it exists.
+- Test each tool alone before giving it to an agent. Test each agent alone before wiring up the orchestrator.
+- **Customer replies (RUBRIC 4.1)** must include everything relevant to the request, explain key
+  decisions (why this price, which discount, why an item can't be supplied), and never show internal
+  details: no profit margins, raw error messages, stack traces, tool names or database details.
+- **Code quality (RUBRIC 4.2):** snake_case names, docstrings on every tool (smolagents also needs
+  them to describe the tool to the model), comments where the logic isn't obvious, and code split
+  into clear functions or sections.
+
+## 6. Learning roadmap (each milestone ends with a quiz)
+
+1. **Understand the starter:** read `project_starter.py`, the database tables and the seven required helpers.
+2. **Design and diagram (RUBRIC 1):** choose the agents and tools, then draw a first version of the
+   workflow diagram. It shows every agent, each agent's tools, each tool's purpose and the starter
+   helper it uses, and the data flowing between them. Drawing it early gives the code a plan to match.
+3. **Model setup:** load `.env`, create the model, make one test call.
+4. **Tools (RUBRIC 2.2):** write the `@tool` wrappers one at a time and test each with a direct call.
+   Check that all seven helpers are covered.
+5. **Worker agents:** build each `ToolCallingAgent` and test it alone on one sample request.
+6. **Orchestrator (RUBRIC 2.1):** wire the workers in as managed agents and handle one full request
+   from start to finish. Check the customer reply against RUBRIC 4.1.
+7. **Full test run (RUBRIC 3.1):** run `run_test_scenarios()` on all of `quote_requests_sample.csv`.
+   In `test_results.csv`, confirm that at least 3 requests change the cash balance, at least 3 are
+   fulfilled, and some are not fulfilled with a reason given.
+8. **Reflection and final check (RUBRIC 1, 3.2, 4.2):** update the diagram so it matches the code,
+   write the reflection report, tidy the comments and docstrings, and go through `RUBRIC.md` item by item.
+
+Keep track of which milestone the student is on, and suggest the next step when one is finished.
+
+## 7. Submission checklist
+
+The full grading criteria are in `RUBRIC.md`. The files to hand in:
+
+- [ ] Finished `project_starter.py` (or `template.py`) with all the agent code, matching the diagram
+- [ ] Workflow diagram: agents, their tools, each tool's purpose and starter helper, and the data flow (RUBRIC 1)
+- [ ] Reflection report (`README.txt` or `design_notes.txt`) with all three parts (RUBRIC 3.2):
+  - an explanation of the diagram, the agents' roles and why this architecture was chosen
+  - a discussion of the `test_results.csv` results, naming specific strengths
+  - at least two distinct suggestions for improvement
+- [ ] `test_results.csv` from a run over the full sample file (RUBRIC 3.1)
+
+## 8. Environment and commands
+
+State of this machine (checked 2026-11-30):
+- Python 3.14 is the only Python installed. `requirements.txt` pins `pandas==2.2.3`, which has no
+  Python 3.14 build, so `pip install -r requirements.txt` is likely to fail.
+- Already installed: pandas 3.1.1, numpy, smolagents 1.26.0. **Missing: SQLAlchemy**, which the
+  starter needs. Check `openai` and `python-dotenv` too.
+- `.env` exists with a placeholder key. The student pastes their own Vocareum key into it.
+
+Recommended setup, in a virtual environment so the course packages stay separate:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate                     # Windows; use `source .venv/Scripts/activate` in Git Bash
+pip install pandas numpy SQLAlchemy openai python-dotenv smolagents   # no pins: the pins don't fit Python 3.14
+python project_starter.py                  # run from this folder: the CSVs are read by relative path
+```
+
+If anything breaks under Python 3.14, installing Python 3.12 and using `pip install -r requirements.txt`
+is the safer route. Each run rebuilds `munder_difflin.db` and overwrites `test_results.csv`.
+</script>
+<script type="text/markdown" id="src-rubric">
+# Project Rubric: Multi-Agent System (Beaver's Choice / Munder Difflin Paper Company)
+
+The official Udacity rubric, copied from the classroom. Every item must be met to pass.
+
+---
+
+## 1. Agent Workflow Diagram
+
+### 1.1 Illustrate the architecture of the multi-agent system, including agent responsibilities and orchestration
+
+- [ ] The workflow diagram includes all of the agents in the multi-agent system (**maximum of five agents** as per project constraints).
+- [ ] Each agent has explicitly defined responsibilities that **do not overlap** with other systems.
+- [ ] The orchestration logic and data flow between agents is clear.
+
+### 1.2 Illustrate the interactions between agents and their tools, specifying the purpose of each tool
+
+- [ ] The workflow diagram depicts tools associated with specific agents.
+- [ ] For each tool depicted, its **purpose** and the **specific helper function(s) from the starter code** it intends to use is specified in the diagram.
+- [ ] The diagram shows interactions (e.g., data input/output) between agents and their respective tools.
+
+---
+
+## 2. Multi-Agent System Implementation
+
+### 2.1 Implement the multi-agent system with distinct orchestrator and worker agent roles as per their diagram
+
+- [ ] The implemented multi-agent system architecture (agents, their primary roles) **matches the submitted agent workflow diagram**.
+- [ ] The system includes an **orchestrator agent** that manages task delegation to other agents.
+- [ ] The system implements distinct worker agents (or clearly separated functionalities within agents) for different tasks such as:
+  - [ ] **Inventory management** (e.g., checking stock, assessing reorder needs)
+  - [ ] **Quoting** (e.g., generating prices, considering discounts)
+  - [ ] **Sales finalization** (e.g., processing orders, updating database)
+- [ ] The student selects and utilizes one of the recommended agent orchestration frameworks (**smolagents**, pydantic-ai, or npcsh) for the implementation.
+
+### 2.2 Implement tools for agents using the provided helper functions, ensuring all required functions are utilized
+
+- [ ] Tools for different agents are defined in the code according to the conventions of the selected agent orchestration framework.
+- [ ] **All** of the following helper functions from the starter code are used in at least one tool definition within the implemented system:
+  - [ ] `create_transaction`
+  - [ ] `get_all_inventory`
+  - [ ] `get_stock_level`
+  - [ ] `get_supplier_delivery_date`
+  - [ ] `get_cash_balance`
+  - [ ] `generate_financial_report`
+  - [ ] `search_quote_history`
+
+---
+
+## 3. Evaluation and Reflection
+
+### 3.1 Evaluate the multi-agent system using the provided dataset and document the results
+
+- [ ] The multi-agent system is evaluated using the **full set of requests** provided in `quote_requests_sample.csv`, and the results of the evaluation are submitted in `test_results.csv`.
+- [ ] The `test_results.csv` file (or equivalent documented output) demonstrates that:
+  - [ ] **At least three** requests result in a change to the cash balance.
+  - [ ] **At least three** quote requests are successfully fulfilled.
+  - [ ] **Not all** requests from `quote_requests_sample.csv` are fulfilled, with reasons provided or implied for unfulfilled requests (e.g., insufficient stock).
+
+### 3.2 Reflect on the architecture, implementation, and performance evaluation of the multi-agent system
+
+The reflection report:
+
+- [ ] Contains an **explanation of the agent workflow diagram**, detailing the roles of the agents and the decision-making process that led to the chosen architecture. The student may refer to their diagram file, but the explanation must be in this text report.
+- [ ] **Discusses the evaluation results** from `test_results.csv`, identifying specific strengths of the implemented system. The student may refer to their `test_results.csv` file, but the discussion must be in this text report.
+- [ ] Includes **at least two distinct suggestions for further improvements** to the system, based on the identified areas of improvement or new potential features.
+
+---
+
+## 4. Industry Best Practices
+
+### 4.1 Provide transparent and explainable outputs for customer-facing interactions
+
+- [ ] Outputs generated by the system (e.g., quotes, responses to inquiries) for the "customer" contain **all the information directly relevant** to the customer's request.
+- [ ] Outputs provided to the "customer" include a **rationale or justification** for key decisions or outcomes, where appropriate (e.g., why a quote is priced a certain way if discounts are applied, why an order cannot be fulfilled).
+- [ ] Customer-facing outputs **do not reveal sensitive internal company information** (e.g., exact profit margins, internal system error messages) or any personally identifiable information (PII) beyond what's essential for the transaction.
+
+### 4.2 Write code that is readable, well-commented, and modular
+
+- [ ] Variable and function names in the Python code are descriptive and consistently follow a discernible naming convention (e.g., `snake_case` for functions and variables, `PascalCase` for classes, if applicable).
+- [ ] The code consists of **comments and docstrings** at appropriate places.
+- [ ] Logic within the code has been broken down sufficiently into individual modules.
+
+---
+
+## 5. Suggestions to Make Your Project Stand Out (optional)
+
+- **Customer agent:** create a customer agent that uses the customer context from the sample requests to negotiate with the team multi-agent system.
+- **Terminal animation:** make a terminal animation that builds on top of outputs from the various agents to show the customer how their request is being processed.
+- **Business advisor agent:** add an agent that analyses all the transactions handled by the multi-agent system and proactively recommends changes to business operations to improve efficiency and revenue.
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+// Render each embedded markdown file into its panel; show raw text if the library didn't load.
+document.querySelectorAll(".md-body").forEach(function (target) {
+  var text = document.getElementById(target.dataset.src).textContent.trim();
+  if (window.marked) {
+    target.innerHTML = marked.parse(text, { gfm: true });
+    target.querySelectorAll("table").forEach(function (t) {
+      var wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      t.parentNode.insertBefore(wrap, t);
+      wrap.appendChild(t);
+    });
+  } else {
+    var pre = document.createElement("div");
+    pre.className = "raw";
+    pre.textContent = text;
+    target.appendChild(pre);
+  }
+});
+
+// Tabs: show one panel at a time and remember the choice in the link (#claude-md, #rubric-md).
+var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+var tabBar = document.querySelector(".tabs");
+function showTab(panelId, updateHash) {
+  var found = tabs.some(function (t) { return t.getAttribute("aria-controls") === panelId; });
+  if (!found) panelId = "overview";
+  tabs.forEach(function (t) {
+    var on = t.getAttribute("aria-controls") === panelId;
+    t.setAttribute("aria-selected", on ? "true" : "false");
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+  });
+  // Keep the link in sync; some sandboxed viewers refuse history changes, so ignore failures.
+  if (updateHash) { try { history.replaceState(null, "", "#" + panelId); } catch (err) {} }
+}
+// After switching, start the new content just under the sticky tab bar if the page was scrolled down.
+function scrollToContentTop() {
+  var barTop = tabBar.getBoundingClientRect().top + window.scrollY;
+  if (window.scrollY > barTop) window.scrollTo(0, barTop);
+}
+tabs.forEach(function (t, i) {
+  t.addEventListener("click", function (e) {
+    e.preventDefault(); // stop the browser jumping to the panel and hiding it under the bar
+    showTab(t.getAttribute("aria-controls"), true);
+    scrollToContentTop();
+  });
+  t.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus();
+    showTab(next.getAttribute("aria-controls"), true);
+  });
+});
+showTab(location.hash.slice(1), false);
+window.addEventListener("hashchange", function () { showTab(location.hash.slice(1), false); });
+</script>
