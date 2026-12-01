@@ -13,7 +13,7 @@ Time estimates assume you're new to agents. Debugging the LLM usually takes long
 |---|---|
 | ✅ | Environment: venv at `~/.venvs/beaver` with pandas, SQLAlchemy, openai, python-dotenv, smolagents |
 | ✅ | Milestone 1: starter code read, the database was built once (`munder_difflin.db` exists) |
-| ✅ | Architecture chosen: Orchestrator + Inventory + Quote + Sales, then Business advisor (5th agent) |
+| ✅ | Architecture chosen (option 9): Orchestrator + Inventory + Quote + Sales, then Business advisor (5th agent). Recorded in CLAUDE.md §5 |
 | ⏳ | Milestone 2: workflow diagram not drawn yet |
 | ⬜ | Everything below the `YOUR MULTI AGENT STARTS HERE` banner is still empty |
 
@@ -24,7 +24,8 @@ Time estimates assume you're new to agents. Debugging the LLM usually takes long
 - [ ] List every tool for each agent: name, one-line purpose, and which starter helper it wraps. *(45 min)*
   - Inventory: stock check, all inventory, **name matching**, delivery date, restock order
   - Quote: price lookup, quote history search, discount calculation
-  - Sales: record sale, cash balance, financial report summary
+  - Sales: record sale, cash balance, financial report summary (keep this here so `generate_financial_report` is covered even if the advisor is never built)
+  - Business advisor (later): sales/transaction analysis
 - [ ] Check that all seven helpers appear in at least one tool. **[2.2]** *(10 min)*
 - [ ] Decide your business rules and write them down: discount tiers, markup (or none), reorder rule. *(30 min)*
 - [ ] Draw the first version in draw.io or Excalidraw (use the "Flow kit" tab in `project-overview.html`). *(1–1.5 h)* **[1.1, 1.2]**

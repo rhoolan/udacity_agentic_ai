@@ -122,7 +122,32 @@ folders, Patterned paper, A4 paper, Invitation cards, Crepe paper. Anything else
 - `quote_requests_sample.csv`: columns `job`, `need_size`, `event`, `request`, `request_date`.
 - `README (1).md`: the original Udacity instructions.
 
-## 5. Suggested architecture (the student decides)
+## 5. Architecture
+
+### Chosen design (decided 2026-12-01)
+
+The student chose **option 9** from the Team options tab in `project-overview.html`: the classic four plus a
+Business advisor. Check all design, code and diagram reviews against this.
+
+| Agent | Role | Notes |
+|---|---|---|
+| Orchestrator | Reads each request, delegates to the workers, writes the customer reply | Only coordinates: **no tools of its own** |
+| Inventory agent | Checks stock, decides whether to reorder | Owns the **name-matching tool** (customer wording to exact catalog names) |
+| Quote agent | Prices the order, applies bulk discounts, uses past quotes | Needs a price lookup tool the student writes |
+| Sales agent | Records the sale, updates the database | |
+| Business advisor (5th, stand-out) | Studies the transactions and recommends business changes | Built **only after** the first four work end to end. Its advice is internal and never goes in customer replies |
+
+Decisions made with it:
+- **Name matching is a tool, not an agent.** The student chose this to keep the team simple to explain;
+  messy item names were their biggest worry.
+- **Items that can't be supplied:** if an item is in the catalog but has no stock, the reply gives a clear
+  reason. If it isn't in the catalog at all, the reply offers alternatives.
+- **RUBRIC 2.2 safety:** the advisor is optional, so `generate_financial_report` must also be wrapped by a
+  tool in the first four agents (planned: a financial report summary tool on the Sales agent). Otherwise
+  one required helper goes unused if the advisor is never built.
+- Still open (milestone 2): the exact tool list per agent, discount tiers, markup, and the reorder rule.
+
+### The original suggestion
 
 A common split that stays within the 5-agent limit:
 
@@ -133,7 +158,7 @@ A common split that stays within the 5-agent limit:
 | Quote agent | Quoting: prices the order, applies bulk discounts, uses past quotes | `search_quote_history`, plus a price lookup tool the student writes (`get_all_inventory` returns stock counts only, not prices; `unit_price` is in the `inventory` table and `paper_supplies`) |
 | Sales agent | Sales finalization: records the sale, updates the database | `create_transaction` (`"sales"`), `get_cash_balance`, `generate_financial_report` |
 
-Present this as one option and let the student choose. Whatever they choose, check it against rubric 1.1
+The student has now chosen (see above). Whatever the design becomes, check it against rubric 1.1
 and 2.1: responsibilities must not overlap, there must be a real orchestrator, and inventory, quoting and
 sales must each have a clear owner. That leaves one agent slot free for a "stand out" extra (customer
 agent or business advisor, RUBRIC section 5), but only after the required parts work.
