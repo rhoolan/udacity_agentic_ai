@@ -171,6 +171,15 @@ Rules of thumb to bring up at the right time:
 
 Keep track of which milestone the student is on, and suggest the next step when one is finished.
 
+**Keep the to-do list current.** `to-do.md` is the student's task list with time estimates. Every time
+a task in it is completed, in the same session:
+1. Tick its box in `to-do.md`, and update the "Where you are now" table and the **Next step** line.
+2. Copy the whole of `to-do.md` into the `<script type="text/markdown" id="src-todo">` block in
+   `project-overview.html`, so the page's **To-do** tab matches the file exactly.
+
+The same page also embeds `CLAUDE.md` (`src-claude`) and `RUBRIC.md` (`src-rubric`); when either file
+changes, update its copy in the page too.
+
 ## 7. Submission checklist
 
 The full grading criteria are in `RUBRIC.md`. The files to hand in:
