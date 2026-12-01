@@ -130,7 +130,7 @@ A common split that stays within the 5-agent limit:
 |---|---|---|
 | Orchestrator | Reads the request, delegates to the workers, writes the final customer reply | the worker agents (managed agents) |
 | Inventory agent | Inventory management: checks stock, decides whether to reorder | `get_stock_level`, `get_all_inventory`, `get_supplier_delivery_date`, `create_transaction` (`"stock_orders"`) |
-| Quote agent | Quoting: prices the order, applies bulk discounts, uses past quotes | `search_quote_history`, `get_all_inventory` (prices) |
+| Quote agent | Quoting: prices the order, applies bulk discounts, uses past quotes | `search_quote_history`, plus a price lookup tool the student writes (`get_all_inventory` returns stock counts only, not prices; `unit_price` is in the `inventory` table and `paper_supplies`) |
 | Sales agent | Sales finalization: records the sale, updates the database | `create_transaction` (`"sales"`), `get_cash_balance`, `generate_financial_report` |
 
 Present this as one option and let the student choose. Whatever they choose, check it against rubric 1.1

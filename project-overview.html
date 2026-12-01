@@ -73,6 +73,36 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 ul.check { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .warn { border-left: 3px solid var(--accent); padding-left: 12px; color: var(--muted); }
 
+/* Team options tab */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+code.own { background: transparent; border: 1px dashed var(--muted); }
+.warn { margin-top: 12px; }
+.table-wrap { overflow-x: auto; }
+table.cmp { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.cmp th, .cmp td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.cmp th { background: var(--agent); font-family: var(--head); }
+.cmp td:nth-child(1), .cmp td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.cmp a, .opt a { color: var(--accent); }
+.tag { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+.opts { display: grid; gap: 16px; }
+.opt { border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; background: var(--box); min-width: 0; scroll-margin-top: 64px; }
+.opt > header { display: flex; gap: 12px; align-items: center; }
+.opt .num { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--agent); color: var(--accent); font: 700 1rem var(--head); }
+.opt h3 { font-size: 1.1rem; }
+.opt header small { color: var(--muted); font-size: 0.82rem; }
+.roster { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.roster li { display: grid; grid-template-columns: 150px 1fr; gap: 10px; align-items: baseline; padding: 6px 10px; border-left: 3px solid var(--line); background: var(--bg); border-radius: 0 6px 6px 0; }
+.roster li.orch { border-left-color: var(--accent); background: var(--agent); }
+.roster li.cust { border-left-color: var(--muted); background: var(--end); }
+.roster b { font-family: var(--head); font-size: 0.95rem; }
+.roster span { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.roster code { color: var(--fg); }
+@media (max-width: 560px) { .roster li { grid-template-columns: 1fr; gap: 2px; } }
+.pc { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 620px) { .pc { grid-template-columns: 1fr; } }
+.pc dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); }
+.pc dd { margin: 2px 0 0; font-size: 0.9rem; }
+
 /* Rendered markdown */
 .md { min-width: 0; }
 .md > * + * { margin-top: 0.9em; }
@@ -104,6 +134,7 @@ ul.check { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 
   <nav class="tabs" role="tablist" aria-label="Page sections">
     <a href="#overview" id="tab-overview" role="tab" aria-selected="true" aria-controls="overview">Overview</a>
+    <a href="#designs" id="tab-designs" role="tab" aria-selected="false" aria-controls="designs">Team options</a>
     <a href="#claude-md" id="tab-claude" role="tab" aria-selected="false" aria-controls="claude-md">CLAUDE.md</a>
     <a href="#rubric-md" id="tab-rubric" role="tab" aria-selected="false" aria-controls="rubric-md">RUBRIC.md</a>
   </nav>
@@ -205,6 +236,189 @@ ul.check { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
         <li><b>Nothing stops a sale you can't fill.</b> <code>create_transaction</code> doesn't check stock, so check first.</li>
         <li><b><code>search_quote_history</code> matches all the terms you give it</b>, not any of them, so one or two terms work best.</li>
         <li><b>Python setup:</b> this PC has Python 3.14, but <code>requirements.txt</code> pins an older pandas that won't install on it. SQLAlchemy is also missing. See section 8 in the CLAUDE.md tab.</li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="panel" id="designs" role="tabpanel" aria-labelledby="tab-designs" hidden>
+    <section>
+      <h2>10 agent teams that fit the rubric</h2>
+      <p>Each option below has a real orchestrator, gives inventory, quoting and sales each one clear owner (RUBRIC 2.1), stays at 5 agents or fewer, and uses all seven helpers in its tools (RUBRIC 2.2). They differ in where they draw the lines between jobs. Pick one, or mix ideas, and then justify your choice in the reflection (RUBRIC 3.2).</p>
+      <div class="legend">
+        <span><code>helper</code> required starter helper</span>
+        <span><code class="own">own tool</code> a small tool you write yourself</span>
+      </div>
+      <p class="warn"><code>get_all_inventory</code> returns stock counts only, not prices. Every option needs a small <b>price lookup</b> tool of your own that reads <code>unit_price</code> from the <code>inventory</code> table or the <code>paper_supplies</code> list.</p>
+    </section>
+
+    <section>
+      <h2>At a glance</h2>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead><tr><th>#</th><th>Team</th><th>Agents</th><th>What's different</th><th>Effort</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><a href="#opt-1">Classic four</a></td><td>4</td><td>The baseline split</td><td>Low</td></tr>
+            <tr><td>2</td><td><a href="#opt-2">Lean orchestrator with tools</a></td><td>4</td><td>Orchestrator reads the books itself</td><td>Low</td></tr>
+            <tr><td>3</td><td><a href="#opt-3">Separate procurement</a></td><td>5</td><td>Checking stock and buying stock are split</td><td>Medium</td></tr>
+            <tr><td>4</td><td><a href="#opt-4">Separate finance</a></td><td>5</td><td>Recording sales and reporting money are split</td><td>Medium</td></tr>
+            <tr><td>5</td><td><a href="#opt-5">Request parser at the front</a></td><td>5</td><td>One agent turns customer wording into catalog names</td><td>Medium</td></tr>
+            <tr><td>6</td><td><a href="#opt-6">Delivery planner</a></td><td>5</td><td>One agent owns dates and deadlines</td><td>Medium</td></tr>
+            <tr><td>7</td><td><a href="#opt-7">Pricing researcher</a></td><td>5</td><td>Quote history research split from price maths</td><td>Medium</td></tr>
+            <tr><td>8</td><td><a href="#opt-8">Reply reviewer</a></td><td>5</td><td>A final check on every customer reply</td><td>Medium</td></tr>
+            <tr><td>9</td><td><a href="#opt-9">Business advisor</a> <span class="tag">stand out</span></td><td>5</td><td>Reviews the books and suggests changes</td><td>Medium</td></tr>
+            <tr><td>10</td><td><a href="#opt-10">Customer agent</a> <span class="tag">stand out</span></td><td>5</td><td>A simulated customer negotiates with your team</td><td>High</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="opts">
+      <article class="opt" id="opt-1">
+        <header><span class="num">1</span><div><h3>Classic four</h3><small>4 agents · effort low</small></div></header>
+        <p>One worker per rubric job. The orchestrator asks Inventory what's available, asks Quote for a price, then asks Sales to record the sale.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Maps straight onto the rubric, so it's easy to draw and explain. Leaves a slot free for a stand-out agent later.</dd></div>
+        <div><dt>Watch</dt><dd>Inventory does two things (checking and restocking), so its prompt needs a clear reorder rule.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-2">
+        <header><span class="num">2</span><div><h3>Lean orchestrator with tools</h3><small>4 agents · effort low</small></div></header>
+        <p>In smolagents a manager agent can have its own tools as well as managed agents. Here the orchestrator reads the cash balance and the report itself, and the workers only do their core job.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span><code>get_cash_balance</code> <code>generate_financial_report</code> + delegates</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales)</span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Fewer hand-offs, so fewer model calls and faster runs.</dd></div>
+        <div><dt>Watch</dt><dd>The orchestrator now does work as well as managing. Explain clearly why this isn't overlap (RUBRIC 1.1).</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-3">
+        <header><span class="num">3</span><div><h3>Separate procurement</h3><small>5 agents · effort medium</small></div></header>
+        <p>Inventory only answers "what do we have?". Procurement decides whether to buy more, checks that there's cash for it, and places the supplier order.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code></span></li>
+          <li><b>Procurement</b><span><code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders) <code>get_cash_balance</code></span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Read-only and write jobs are kept apart, which is safer. Restocking becomes a deliberate, visible decision.</dd></div>
+        <div><dt>Watch</dt><dd>Uses all 5 slots, so there's no room for a stand-out agent.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-4">
+        <header><span class="num">4</span><div><h3>Separate finance</h3><small>5 agents · effort medium</small></div></header>
+        <p>Sales only records orders. A Finance agent owns every money question: the balance before and after a sale, and the final report.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales)</span></li>
+          <li><b>Finance</b><span><code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Makes it easy to show the cash changes RUBRIC 3.1 asks for.</dd></div>
+        <div><dt>Watch</dt><dd>Sales becomes a very thin agent. Ask yourself whether it earns its slot.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-5">
+        <header><span class="num">5</span><div><h3>Request parser at the front</h3><small>5 agents · effort medium</small></div></header>
+        <p>The first step turns "heavy cardstock (white)" into <code>Cardstock</code> and pulls out quantities and the deadline. Every other agent then works with clean, exact data.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Request parser</b><span><code class="own">catalog search</code> over <code>paper_supplies</code></span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Tackles the biggest source of failed transactions: wrong item names.</dd></div>
+        <div><dt>Watch</dt><dd>The parser uses no required helper, which is fine, but your diagram must still show its tool and purpose (RUBRIC 1.2).</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-6">
+        <header><span class="num">6</span><div><h3>Delivery planner</h3><small>5 agents · effort medium</small></div></header>
+        <p>One agent owns time: when supplier stock arrives, and whether that is before the customer's deadline. Inventory keeps counting and reordering.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Delivery planner</b><span><code>get_supplier_delivery_date</code> <code class="own">deadline check</code></span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Gives clear reasons for declined requests ("stock wouldn't arrive in time"), which helps RUBRIC 3.1 and 4.1.</dd></div>
+        <div><dt>Watch</dt><dd>Inventory and Delivery both touch restocking. Decide which one makes the reorder call.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-7">
+        <header><span class="num">7</span><div><h3>Pricing researcher</h3><small>5 agents · effort medium</small></div></header>
+        <p>A researcher searches past quotes and reports typical discounts for this kind of job and order size. The Quote agent does the arithmetic and writes the quote.</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Pricing researcher</b><span><code>search_quote_history</code></span></li>
+          <li><b>Quote</b><span><code class="own">price lookup</code> <code class="own">discount calculator</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Discounts are grounded in data, and the quote gets a clear rationale (RUBRIC 4.1).</dd></div>
+        <div><dt>Watch</dt><dd>This is the split most likely to look like overlap. Draw a clear line: the researcher finds facts, the Quote agent decides the price.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-8">
+        <header><span class="num">8</span><div><h3>Reply reviewer</h3><small>5 agents · effort medium</small></div></header>
+        <p>The classic four, plus a reviewer that checks each draft reply before it goes out: is it complete, does it explain decisions, and does it leak nothing internal?</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, drafts the reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+          <li><b>Reply reviewer</b><span>No database tools; checks text against RUBRIC 4.1</span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Directly protects RUBRIC 4.1, the easiest place to lose marks by mistake.</dd></div>
+        <div><dt>Watch</dt><dd>It adds a model call to every request. A plain Python check for words like "margin" or "Error" might be enough.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-9">
+        <header><span class="num">9</span><div><h3>Business advisor</h3><small>5 agents · effort medium · stand-out idea</small></div></header>
+        <p>The classic four, plus an advisor that studies the transactions and recommends changes, such as "restock Glossy paper earlier" or "smaller discounts on small orders".</p>
+        <ul class="roster">
+          <li class="orch"><b>Orchestrator</b><span>Delegates, writes the customer reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code></span></li>
+          <li><b>Business advisor</b><span><code>generate_financial_report</code> <code class="own">sales summary</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>Matches a stand-out suggestion, and its advice gives you material for the improvement ideas in RUBRIC 3.2.</dd></div>
+        <div><dt>Watch</dt><dd>Its output is for the company, not the customer, so keep it out of customer replies.</dd></div></dl>
+      </article>
+
+      <article class="opt" id="opt-10">
+        <header><span class="num">10</span><div><h3>Customer agent</h3><small>5 agents · effort high · stand-out idea</small></div></header>
+        <p>The classic four, plus an agent that plays the customer. It uses each CSV row's job, event and order size to ask for a better price or accept the quote.</p>
+        <ul class="roster">
+          <li class="cust"><b>Customer</b><span>Outside the team; talks only to the orchestrator; no database tools</span></li>
+          <li class="orch"><b>Orchestrator</b><span>Delegates, negotiates, writes the reply</span></li>
+          <li><b>Inventory</b><span><code>get_stock_level</code> <code>get_all_inventory</code> <code>get_supplier_delivery_date</code> <code>create_transaction</code> (stock_orders)</span></li>
+          <li><b>Quote</b><span><code>search_quote_history</code> <code class="own">price lookup</code></span></li>
+          <li><b>Sales</b><span><code>create_transaction</code> (sales) <code>get_cash_balance</code> <code>generate_financial_report</code></span></li>
+        </ul>
+        <dl class="pc"><div><dt>Good</dt><dd>The most impressive demo. It also tests whether your replies make sense to a real reader.</dd></div>
+        <div><dt>Watch</dt><dd>Negotiation loops need a round limit, and a sale should be recorded only after the customer accepts.</dd></div></dl>
+      </article>
+    </section>
+
+    <section>
+      <h2>How to choose</h2>
+      <ul class="check">
+        <li><b>Start with option 1.</b> Most other options are option 1 with one job split off or one agent added, so nothing you build for it is wasted.</li>
+        <li><b>Add a fifth agent only once the four work end to end</b> on a few sample requests.</li>
+        <li><b>For each split, ask:</b> can I describe what this agent does in one sentence that doesn't mention another agent's job? If not, the roles overlap (RUBRIC 1.1).</li>
+        <li><b>Whatever you pick, check coverage:</b> all seven helpers must appear in some tool (RUBRIC 2.2), and your diagram must match the code (RUBRIC 2.1).</li>
       </ul>
     </section>
   </section>
@@ -353,7 +567,7 @@ A common split that stays within the 5-agent limit:
 |---|---|---|
 | Orchestrator | Reads the request, delegates to the workers, writes the final customer reply | the worker agents (managed agents) |
 | Inventory agent | Inventory management: checks stock, decides whether to reorder | `get_stock_level`, `get_all_inventory`, `get_supplier_delivery_date`, `create_transaction` (`"stock_orders"`) |
-| Quote agent | Quoting: prices the order, applies bulk discounts, uses past quotes | `search_quote_history`, `get_all_inventory` (prices) |
+| Quote agent | Quoting: prices the order, applies bulk discounts, uses past quotes | `search_quote_history`, plus a price lookup tool the student writes (`get_all_inventory` returns stock counts only, not prices; `unit_price` is in the `inventory` table and `paper_supplies`) |
 | Sales agent | Sales finalization: records the sale, updates the database | `create_transaction` (`"sales"`), `get_cash_balance`, `generate_financial_report` |
 
 Present this as one option and let the student choose. Whatever they choose, check it against rubric 1.1
@@ -571,6 +785,14 @@ tabs.forEach(function (t, i) {
     var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
     next.focus();
     showTab(next.getAttribute("aria-controls"), true);
+  });
+});
+// Links inside a tab (the "At a glance" table) scroll within it instead of switching tabs.
+document.querySelectorAll('a[href^="#opt-"]').forEach(function (a) {
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    var target = document.getElementById(a.getAttribute("href").slice(1));
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 });
 showTab(location.hash.slice(1), false);
