@@ -103,6 +103,72 @@ table.cmp { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 .pc dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); }
 .pc dd { margin: 2px 0 0; font-size: 0.9rem; }
 
+/* Flow kit tab: an interactive editor for drawing the workflow diagram */
+kbd { font: 0.8em var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--box); }
+ol.qs { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+/* The editor is wider than the reading column so the canvas has room */
+.fk { width: min(1400px, calc(100vw - 48px)); margin-left: calc(50% - min(700px, 50vw - 24px));
+  height: 700px; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  border: 1px solid var(--line); border-radius: 10px; background: var(--box); overflow: hidden; }
+.fk *, .fk *::before, .fk *::after { box-sizing: border-box; }
+.fk-insp textarea, .fk-insp select, .fk-insp input { width: 100%; }
+.fk-insp label.chk input { width: auto; }
+.fk.full { position: fixed; inset: 0; z-index: 50; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; }
+.fk-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.fk button { font: 600 0.8rem var(--body); color: var(--fg); background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.fk button:hover:not(:disabled) { border-color: var(--accent); }
+.fk button:disabled { opacity: 0.45; cursor: default; }
+.fk button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fk button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fk-bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.fk-bar .grow { flex: 1; }
+.fk-zl { font: 0.8rem var(--mono); color: var(--muted); min-width: 42px; text-align: center; }
+.fk-stat { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.fk-stat.ok { color: var(--accent); border-color: var(--accent); }
+.fk-stat.bad { color: #c0502f; border-color: #c0502f; }
+.fk-body { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 0; }
+.fk-side { border-right: 1px solid var(--line); overflow-y: auto; overflow-x: hidden; grid-template-columns: minmax(0, 1fr); padding: 10px; display: grid; gap: 14px; align-content: start; background: var(--bg); }
+.fk-insp { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--accent); border-radius: 8px; background: var(--box); }
+.fk-insp-head { font: 600 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+.fk-insp label { display: grid; gap: 3px; font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+.fk-insp textarea, .fk-insp input[type="text"], .fk-insp select { font: 0.86rem var(--body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; resize: vertical; min-width: 0; }
+.fk-insp input[type="range"] { accent-color: var(--accent); }
+.fk-insp label.chk { display: flex; align-items: center; gap: 6px; }
+.fk-insp .danger { color: #c0502f; }
+.fk-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.fk-palette { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.fk-group { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+.fk-group h4 { margin: 0 0 2px; font: 600 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.fk .fk-pal { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; font-weight: 400; padding: 5px 8px; }
+.fk-pal .shape { width: 22px; height: 14px; }
+.fk-pal .shape.dec { width: 11px; height: 11px; margin-inline: 5px; }
+.fk-pal .t { min-width: 0; display: grid; }
+.fk-pal b { font: 600 0.84rem var(--body); }
+.fk-pal small { color: var(--muted); font-size: 0.74rem; overflow-wrap: anywhere; }
+.fk-pal .done { margin-left: auto; color: var(--accent); font-weight: 700; visibility: hidden; }
+.fk-pal.placed .done { visibility: visible; }
+.shape { flex: none; border: 1.5px solid var(--fg); background: var(--box); }
+.shape.agent { border-radius: 3px; background: var(--agent); border-color: var(--accent); }
+.shape.tool { border-radius: 8px; }
+.shape.data { transform: skewX(-18deg); background: var(--start); }
+.shape.db { border-radius: 50% / 30%; background: var(--end); }
+.shape.dec { transform: rotate(45deg); }
+.shape.ext { border-style: dashed; }
+.shape.note { border-style: dotted; background: transparent; }
+.fk-stage { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.fk-canvas { overflow: auto; min-height: 0; background: var(--bg); }
+.fk-canvas svg { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fk-canvas.panning { cursor: grabbing; }
+.fk-empty { position: absolute; inset: 40% 0 auto; text-align: center; color: var(--muted); pointer-events: none; max-width: none; }
+.fk-hint { position: absolute; left: 10px; bottom: 14px; max-width: calc(100% - 40px); font-size: 0.78rem; color: var(--muted);
+  background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; pointer-events: none; }
+.fk-hint.flash { color: var(--accent); border-color: var(--accent); }
+@media (max-width: 760px) {
+  .fk { height: 820px; }
+  .fk-body { grid-template-columns: 1fr; grid-template-rows: 260px minmax(0, 1fr); }
+  .fk-side { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+
 /* Rendered markdown */
 .md { min-width: 0; }
 .md > * + * { margin-top: 0.9em; }
@@ -135,6 +201,7 @@ table.cmp { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
   <nav class="tabs" role="tablist" aria-label="Page sections">
     <a href="#overview" id="tab-overview" role="tab" aria-selected="true" aria-controls="overview">Overview</a>
     <a href="#designs" id="tab-designs" role="tab" aria-selected="false" aria-controls="designs">Team options</a>
+    <a href="#flow-kit" id="tab-flow" role="tab" aria-selected="false" aria-controls="flow-kit">Flow kit</a>
     <a href="#claude-md" id="tab-claude" role="tab" aria-selected="false" aria-controls="claude-md">CLAUDE.md</a>
     <a href="#rubric-md" id="tab-rubric" role="tab" aria-selected="false" aria-controls="rubric-md">RUBRIC.md</a>
   </nav>
@@ -419,6 +486,74 @@ table.cmp { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
         <li><b>Add a fifth agent only once the four work end to end</b> on a few sample requests.</li>
         <li><b>For each split, ask:</b> can I describe what this agent does in one sentence that doesn't mention another agent's job? If not, the roles overlap (RUBRIC 1.1).</li>
         <li><b>Whatever you pick, check coverage:</b> all seven helpers must appear in some tool (RUBRIC 2.2), and your diagram must match the code (RUBRIC 2.1).</li>
+      </ul>
+    </section>
+  </section>
+
+  <section class="panel" id="flow-kit" role="tabpanel" aria-labelledby="tab-flow" hidden>
+    <section>
+      <h2>Build your workflow diagram</h2>
+      <p>The pieces for <b>option 9</b> (classic four plus a Business advisor) are in the left panel. You decide the order, the arrows and the branches. Tool names are descriptions: rename them to your function names once you write them, so the diagram matches the code (RUBRIC 2.1).</p>
+      <ul class="check" style="margin-top:12px">
+        <li><b>Add:</b> click an item on the left to put it on the canvas. A ✓ marks items already placed.</li>
+        <li><b>Connect:</b> press <b>Connect</b> (or <kbd>C</kbd>), click the box the arrow starts from, then the box it goes to. Click an arrow to label it with the data it carries.</li>
+        <li><b>Edit:</b> click a box or arrow to change its text, shape or arrow style. <kbd>Delete</kbd> removes it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.</li>
+        <li><b>Keep it:</b> your work saves in this browser automatically. <b>Save file</b> downloads a copy you can open again later.</li>
+        <li><b>Get feedback:</b> use <b>Copy image</b> and paste it into the chat, or save the file and tell Claude where it is.</li>
+      </ul>
+    </section>
+
+    <div class="fk" id="fk">
+      <div class="fk-bar">
+        <button type="button" id="fk-connect" aria-pressed="false" title="Shortcut: C">Connect</button>
+        <button type="button" id="fk-undo" title="Ctrl+Z">Undo</button>
+        <button type="button" id="fk-redo" title="Ctrl+Y">Redo</button>
+        <span class="sep"></span>
+        <button type="button" id="fk-zout" aria-label="Zoom out">−</button>
+        <span class="fk-zl" id="fk-zoom">100%</span>
+        <button type="button" id="fk-zin" aria-label="Zoom in">+</button>
+        <span class="sep"></span>
+        <span class="fk-stat" id="fk-agents"></span>
+        <span class="fk-stat" id="fk-helpers"></span>
+        <span class="grow"></span>
+        <button type="button" id="fk-copy">Copy image</button>
+        <button type="button" id="fk-png">Download PNG</button>
+        <button type="button" id="fk-save">Save file</button>
+        <button type="button" id="fk-open">Open file</button>
+        <input type="file" id="fk-file" accept=".json,application/json" hidden>
+        <button type="button" id="fk-clear">Clear</button>
+        <button type="button" id="fk-full">Full screen</button>
+      </div>
+      <div class="fk-body">
+        <aside class="fk-side">
+          <div class="fk-insp" id="fk-insp" hidden></div>
+          <div class="fk-palette" id="fk-palette"></div>
+        </aside>
+        <div class="fk-stage">
+          <div class="fk-canvas" id="fk-canvas"><svg id="fk-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Workflow diagram canvas"></svg></div>
+          <p class="fk-empty" id="fk-empty">Click items in the left panel to add them here.</p>
+          <p class="fk-hint" id="fk-hint" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <h2>Questions to settle while you draw</h2>
+      <ol class="qs">
+        <li>In what order does the orchestrator call the workers, and what exactly does it hand each one?</li>
+        <li>The restock decision needs to know the cash balance, but <code>get_cash_balance</code> belongs to Sales. How does Inventory get that number without the roles overlapping?</li>
+        <li>When does the Business advisor run: after every request, or once at the end of the test run? Where does its advice go?</li>
+        <li>If only part of an order can be filled, what gets quoted and recorded: the part you can supply, or nothing?</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Before you send it for review</h2>
+      <ul class="check">
+        <li>All 5 agents are on it, each with a one-line responsibility (RUBRIC 1.1).</li>
+        <li>Every tool is connected to its agent and shows its purpose and starter helper (RUBRIC 1.2). The "Helpers shown" counter should read 7 / 7.</li>
+        <li>Arrows show what goes into and comes out of each tool and agent (RUBRIC 1.1, 1.2).</li>
+        <li>The orchestration order is readable without explanation (RUBRIC 1.1).</li>
       </ul>
     </section>
   </section>
@@ -797,4 +932,665 @@ document.querySelectorAll('a[href^="#opt-"]').forEach(function (a) {
 });
 showTab(location.hash.slice(1), false);
 window.addEventListener("hashchange", function () { showTab(location.hash.slice(1), false); });
+</script>
+<script>
+// Flow kit editor: place agents, tools and data on an SVG canvas, connect them, export a PNG.
+(function () {
+  var root = document.getElementById("fk");
+  if (!root) return;
+  var panel = document.getElementById("flow-kit");
+  var svg = document.getElementById("fk-svg");
+  var canvasBox = document.getElementById("fk-canvas");
+  var insp = document.getElementById("fk-insp");
+  var palBox = document.getElementById("fk-palette");
+  var hint = document.getElementById("fk-hint");
+  var emptyMsg = document.getElementById("fk-empty");
+  var $ = function (id) { return document.getElementById(id); };
+
+  var STORE_KEY = "flowkit-option9-v1";
+  var CW = 2400, CH = 1600, GRID = 10;
+  var FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  var MONO = "Consolas, Menlo, 'Courier New', monospace";
+  var KINDS = {
+    agent:    { w: 220, label: "Agent", icon: "agent" },
+    tool:     { w: 210, label: "Tool", icon: "tool" },
+    data:     { w: 180, label: "Data", icon: "data" },
+    store:    { w: 180, label: "Database or file", icon: "db" },
+    external: { w: 180, label: "Outside the team", icon: "ext" },
+    decision: { w: 190, label: "Decision", icon: "dec" },
+    note:     { w: 200, label: "Note", icon: "note" }
+  };
+  var HELPERS = ["create_transaction", "get_all_inventory", "get_stock_level", "get_supplier_delivery_date",
+    "get_cash_balance", "generate_financial_report", "search_quote_history"];
+  // Colours used for the exported PNG, so the image is always light whatever the page theme.
+  var LIGHT = { bg: "#ffffff", box: "#ffffff", agent: "#e8f3ea", start: "#e4eefb", end: "#fbefdf",
+    line: "#c9d1cb", fg: "#1d2420", muted: "#5d6862", accent: "#2f6b4a" };
+
+  // The pieces for option 9. "sub" is the detail shown on the canvas; "small" is the extra line in the panel.
+  var PALETTE = [
+    { group: "Agents", items: [
+      { pid: "a-orch", kind: "agent", title: "Orchestrator", sub: "Delegates to the workers and writes the customer reply" },
+      { pid: "a-inv", kind: "agent", title: "Inventory agent", sub: "Matches item names, checks stock, decides on restocking" },
+      { pid: "a-quote", kind: "agent", title: "Quote agent", sub: "Prices the order with a bulk discount, using past quotes" },
+      { pid: "a-sales", kind: "agent", title: "Sales agent", sub: "Records the sale and confirms the effect on cash" },
+      { pid: "a-adv", kind: "agent", title: "Business advisor", sub: "Reviews the numbers and recommends changes (internal only)" }
+    ] },
+    { group: "Tools", items: [
+      { pid: "t-match", kind: "tool", owner: "Inventory", title: "Match item names", sub: "own code: searches paper_supplies" },
+      { pid: "t-stock", kind: "tool", owner: "Inventory", title: "Check one item's stock", sub: "get_stock_level" },
+      { pid: "t-all", kind: "tool", owner: "Inventory", title: "List all stock", sub: "get_all_inventory" },
+      { pid: "t-deliv", kind: "tool", owner: "Inventory", title: "Supplier delivery date", sub: "get_supplier_delivery_date" },
+      { pid: "t-restock", kind: "tool", owner: "Inventory", title: "Place supplier order", sub: "create_transaction (\"stock_orders\")" },
+      { pid: "t-hist", kind: "tool", owner: "Quote", title: "Search past quotes", sub: "search_quote_history" },
+      { pid: "t-price", kind: "tool", owner: "Quote", title: "Price lookup", sub: "own code: inventory table / paper_supplies" },
+      { pid: "t-sale", kind: "tool", owner: "Sales", title: "Record sale", sub: "create_transaction (\"sales\")" },
+      { pid: "t-cash", kind: "tool", owner: "Sales", title: "Check cash balance", sub: "get_cash_balance" },
+      { pid: "t-report", kind: "tool", owner: "Advisor", title: "Financial report summary", sub: "generate_financial_report" },
+      { pid: "t-salessum", kind: "tool", owner: "Advisor", title: "Sales summary", sub: "own code: transactions table" }
+    ] },
+    { group: "Data", items: [
+      { pid: "d-request", kind: "data", title: "Customer request", small: "Plain-English text" },
+      { pid: "d-date", kind: "data", title: "Request date", small: "YYYY-MM-DD; every \"as of\" lookup needs it" },
+      { pid: "d-deadline", kind: "data", title: "Customer deadline", small: "Pulled from the request text" },
+      { pid: "d-lines", kind: "data", title: "Order lines", small: "Exact item name + quantity" },
+      { pid: "d-unmatched", kind: "data", title: "Unmatched items", small: "Not in catalog, with alternatives" },
+      { pid: "d-status", kind: "data", title: "Stock status", small: "In stock / restock by date X / can't supply" },
+      { pid: "d-restock", kind: "data", title: "Restock order", small: "Item, quantity, cost, arrival date" },
+      { pid: "d-quote", kind: "data", title: "Quote", small: "Line prices, discount, total, reason" },
+      { pid: "d-confirm", kind: "data", title: "Sale confirmation", small: "Items recorded, total charged" },
+      { pid: "d-cash", kind: "data", title: "Cash balance", small: "Before and/or after the sale" },
+      { pid: "d-reply", kind: "data", title: "Customer reply", small: "No internal details (RUBRIC 4.1)" },
+      { pid: "d-recs", kind: "data", title: "Recommendations", small: "Advisor's advice; internal only" }
+    ] },
+    { group: "Outside the agents", items: [
+      { pid: "s-customer", kind: "external", title: "Customer", sub: "Sends the request, receives the reply" },
+      { pid: "s-sample", kind: "store", title: "quote_requests_sample.csv", sub: "Test requests with request_date" },
+      { pid: "s-loop", kind: "external", title: "run_test_scenarios()", sub: "Loops over requests, calls the orchestrator" },
+      { pid: "s-db", kind: "store", title: "munder_difflin.db", sub: "transactions · inventory · quotes" },
+      { pid: "s-results", kind: "store", title: "test_results.csv", sub: "Reply, cash and stock per request" }
+    ] },
+    { group: "Decisions", items: [
+      { pid: "q-match", kind: "decision", title: "Item in the catalog?", small: "No → offer alternatives" },
+      { pid: "q-stock", kind: "decision", title: "Enough stock on hand?" },
+      { pid: "q-restock", kind: "decision", title: "Restock in time?", small: "Your reorder rule: deadline, delivery date, cash" },
+      { pid: "q-sell", kind: "decision", title: "Anything left to sell?", small: "Full, partial or no order" }
+    ] },
+    { group: "Blank shapes", items: [
+      { pid: "b-agent", blank: true, kind: "agent", title: "New agent" },
+      { pid: "b-tool", blank: true, kind: "tool", title: "New tool", sub: "helper" },
+      { pid: "b-data", blank: true, kind: "data", title: "New data" },
+      { pid: "b-store", blank: true, kind: "store", title: "New store" },
+      { pid: "b-dec", blank: true, kind: "decision", title: "New decision?" },
+      { pid: "b-note", blank: true, kind: "note", title: "Note" }
+    ] }
+  ];
+  var byPid = {};
+  PALETTE.forEach(function (g) { g.items.forEach(function (it) { byPid[it.pid] = it; }); });
+
+  // ---------- State ----------
+  var model = { nodes: [], edges: [], seq: 1 };
+  var sel = null;            // { type: "node" | "edge", id }
+  var connectMode = false, connectFrom = null;
+  var zoom = 1, drag = null, pan = null, addCount = 0;
+  var hist = [], hi = -1, flashMsg = "", flashTimer = null;
+
+  // ---------- Small helpers ----------
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function snap(v) { return Math.round(v / GRID) * GRID; }
+  function clamp(v, lo, hi2) { return Math.max(lo, Math.min(hi2, v)); }
+  function nodeById(id) { for (var i = 0; i < model.nodes.length; i++) if (model.nodes[i].id === id) return model.nodes[i]; return null; }
+  function edgeById(id) { for (var i = 0; i < model.edges.length; i++) if (model.edges[i].id === id) return model.edges[i]; return null; }
+  function newId(prefix) { return prefix + (model.seq++); }
+
+  // ---------- Text measuring and wrapping ----------
+  var mctx = document.createElement("canvas").getContext("2d");
+  function wrapText(text, font, maxW) {
+    mctx.font = font;
+    var out = [];
+    String(text || "").split("\n").forEach(function (par) {
+      var words = [];
+      par.split(/\s+/).filter(Boolean).forEach(function (w) {
+        // Break a word that is wider than the box on its own (long helper names).
+        if (mctx.measureText(w).width <= maxW) { words.push(w); return; }
+        var piece = "";
+        for (var i = 0; i < w.length; i++) {
+          if (piece && mctx.measureText(piece + w[i]).width > maxW) { words.push(piece); piece = ""; }
+          piece += w[i];
+        }
+        if (piece) words.push(piece);
+      });
+      var line = "";
+      words.forEach(function (w) {
+        var test = line ? line + " " + w : w;
+        if (!line || mctx.measureText(test).width <= maxW) line = test;
+        else { out.push(line); line = w; }
+      });
+      if (line) out.push(line);
+    });
+    return out;
+  }
+
+  function layout(n) {
+    var w = n.w || KINDS[n.kind].w;
+    var textW = n.kind === "decision" ? w * 0.56 : n.kind === "data" ? w - 40 : w - 24;
+    var titleFont = (n.kind === "note" ? "italic 400 14px " : "600 14px ") + FONT;
+    var subFont = (n.kind === "tool" ? "12px " + MONO : "12px " + FONT);
+    var tl = wrapText(n.title, titleFont, textW);
+    var sl = wrapText(n.sub, subFont, textW);
+    if (!tl.length && !sl.length) tl = ["…"];
+    var textH = tl.length * 18 + (sl.length ? (tl.length ? 4 : 0) + sl.length * 16 : 0);
+    var h = textH + 22;
+    if (n.kind === "store") h += 14;
+    if (n.kind === "decision") h = Math.max(96, textH * 2 + 24);
+    h = Math.max(h, 44);
+    return { w: w, h: h, tl: tl, sl: sl, textH: textH, titleFont: titleFont, subFont: subFont };
+  }
+
+  // ---------- SVG markup ----------
+  function rectSVG(x, y, w, h, r, fill, stroke, sw, dash) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill +
+      '" stroke="' + stroke + '" stroke-width="' + sw + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>";
+  }
+  function shapeSVG(n, L, p) {
+    var x = n.x, y = n.y, w = L.w, h = L.h;
+    switch (n.kind) {
+      case "agent": return rectSVG(x, y, w, h, 8, p.agent, p.accent, 2, "");
+      case "tool": return rectSVG(x, y, w, h, Math.min(h / 2, 16), p.box, p.muted, 1.4, "");
+      case "external": return rectSVG(x, y, w, h, 6, p.box, p.muted, 1.4, "6 4");
+      case "note": return rectSVG(x, y, w, h, 4, "transparent", "none", 0, "");
+      case "data":
+        return '<polygon points="' + (x + 14) + "," + y + " " + (x + w) + "," + y + " " + (x + w - 14) + "," + (y + h) + " " + x + "," + (y + h) +
+          '" fill="' + p.start + '" stroke="' + p.muted + '" stroke-width="1.4"/>';
+      case "decision":
+        return '<polygon points="' + (x + w / 2) + "," + y + " " + (x + w) + "," + (y + h / 2) + " " + (x + w / 2) + "," + (y + h) + " " + x + "," + (y + h / 2) +
+          '" fill="' + p.box + '" stroke="' + p.fg + '" stroke-width="1.4"/>';
+      case "store":
+        var ry = 8;
+        return '<path d="M' + x + "," + (y + ry) + " A" + w / 2 + "," + ry + " 0 0 1 " + (x + w) + "," + (y + ry) + " V" + (y + h - ry) +
+          " A" + w / 2 + "," + ry + " 0 0 1 " + x + "," + (y + h - ry) + ' Z" fill="' + p.end + '" stroke="' + p.muted + '" stroke-width="1.4"/>' +
+          '<path d="M' + x + "," + (y + ry) + " A" + w / 2 + "," + ry + " 0 0 0 " + (x + w) + "," + (y + ry) + '" fill="none" stroke="' + p.muted + '" stroke-width="1.4"/>';
+    }
+    return "";
+  }
+  function textSVG(n, L, p) {
+    var cx = n.x + L.w / 2;
+    var top = n.y + L.h / 2 - L.textH / 2 + (n.kind === "store" ? 5 : 0);
+    var out = "";
+    var titleAttrs = n.kind === "note"
+      ? 'font-style="italic" font-weight="400" fill="' + p.muted + '"'
+      : 'font-weight="600" fill="' + p.fg + '"';
+    L.tl.forEach(function (line, i) {
+      out += '<text x="' + cx + '" y="' + (top + 14 + i * 18) + '" text-anchor="middle" font-size="14" font-family="' + esc(FONT) + '" ' +
+        titleAttrs + ">" + esc(line) + "</text>";
+    });
+    var subTop = top + L.tl.length * 18 + (L.tl.length ? 4 : 0);
+    L.sl.forEach(function (line, i) {
+      out += '<text x="' + cx + '" y="' + (subTop + 12 + i * 16) + '" text-anchor="middle" font-size="12" font-family="' +
+        esc(n.kind === "tool" ? MONO : FONT) + '" fill="' + p.muted + '">' + esc(line) + "</text>";
+    });
+    return out;
+  }
+  // Where the line from a box's centre towards (tx, ty) leaves the box.
+  function clip(n, L, tx, ty) {
+    var cx = n.x + L.w / 2, cy = n.y + L.h / 2, dx = tx - cx, dy = ty - cy;
+    if (!dx && !dy) return { x: cx, y: cy };
+    var hw = L.w / 2 + 4, hh = L.h / 2 + 4, t;
+    if (n.kind === "decision") t = 1 / (Math.abs(dx) / hw + Math.abs(dy) / hh);
+    else t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+    t = Math.min(t, 1);
+    return { x: cx + dx * t, y: cy + dy * t };
+  }
+  function defsSVG(p, grid) {
+    return "<defs>" +
+      '<marker id="fkA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + p.fg + '"/></marker>' +
+      '<marker id="fkS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + p.accent + '"/></marker>' +
+      (grid ? '<pattern id="fkG" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="' + p.line + '"/></pattern>' : "") +
+      "</defs>";
+  }
+  // Edges first, then boxes, then edge labels on top so they stay readable.
+  function contentSVG(p, o) {
+    var Ls = {};
+    model.nodes.forEach(function (n) { Ls[n.id] = layout(n); });
+    var edges = "", labels = "", nodes = "";
+    model.edges.forEach(function (e) {
+      var A = nodeById(e.from), B = nodeById(e.to);
+      if (!A || !B) return;
+      var LA = Ls[A.id], LB = Ls[B.id];
+      var p1 = clip(A, LA, B.x + LB.w / 2, B.y + LB.h / 2);
+      var p2 = clip(B, LB, A.x + LA.w / 2, A.y + LA.h / 2);
+      var isSel = o.live && sel && sel.type === "edge" && sel.id === e.id;
+      var col = isSel ? p.accent : p.fg, mk = isSel ? "fkS" : "fkA";
+      var d = "M" + p1.x + "," + p1.y + " L" + p2.x + "," + p2.y;
+      if (o.live) edges += '<path d="' + d + '" stroke="transparent" stroke-width="14" fill="none" data-edge="' + e.id + '" style="cursor:pointer"/>';
+      edges += '<path d="' + d + '" stroke="' + col + '" stroke-width="' + (isSel ? 2.4 : 1.6) + '" fill="none" pointer-events="none"' +
+        (e.dashed ? ' stroke-dasharray="6 5"' : "") +
+        (e.style !== "line" ? ' marker-end="url(#' + mk + ')"' : "") +
+        (e.style === "both" ? ' marker-start="url(#' + mk + ')"' : "") + "/>";
+      if (e.label) {
+        mctx.font = "12px " + FONT;
+        var lw = mctx.measureText(e.label).width + 12, mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        labels += "<g" + (o.live ? ' data-edge="' + e.id + '" style="cursor:pointer"' : "") + ">" +
+          rectSVG(mx - lw / 2, my - 10, lw, 20, 4, p.bg, isSel ? p.accent : "none", isSel ? 1 : 0, "") +
+          '<text x="' + mx + '" y="' + (my + 4) + '" text-anchor="middle" font-size="12" font-family="' + esc(FONT) + '" fill="' + col + '">' +
+          esc(e.label) + "</text></g>";
+      }
+    });
+    model.nodes.forEach(function (n) {
+      var L = Ls[n.id];
+      nodes += "<g" + (o.live ? ' data-node="' + n.id + '" style="cursor:' + (connectMode ? "crosshair" : "move") + '"' : "") + ">" +
+        shapeSVG(n, L, p) + textSVG(n, L, p) + "</g>";
+      if (o.live && sel && sel.type === "node" && sel.id === n.id)
+        nodes += rectSVG(n.x - 6, n.y - 6, L.w + 12, L.h + 12, 10, "none", p.accent, 1.5, "5 4").replace("/>", ' pointer-events="none"/>');
+      if (o.live && connectFrom === n.id)
+        nodes += rectSVG(n.x - 6, n.y - 6, L.w + 12, L.h + 12, 10, "none", p.accent, 3, "").replace("/>", ' pointer-events="none"/>');
+    });
+    return { markup: edges + nodes + labels, layouts: Ls };
+  }
+
+  function livePal() {
+    var cs = getComputedStyle(document.documentElement);
+    function v(name) { return cs.getPropertyValue(name).trim(); }
+    return { bg: v("--bg"), box: v("--box"), agent: v("--agent"), start: v("--start"), end: v("--end"),
+      line: v("--line"), fg: v("--fg"), muted: v("--muted"), accent: v("--accent") };
+  }
+
+  // ---------- Rendering ----------
+  function render() {
+    var p = livePal();
+    svg.setAttribute("width", CW * zoom);
+    svg.setAttribute("height", CH * zoom);
+    svg.setAttribute("viewBox", "0 0 " + CW + " " + CH);
+    svg.innerHTML = defsSVG(p, true) + '<rect data-bg="1" x="0" y="0" width="' + CW + '" height="' + CH + '" fill="url(#fkG)"/>' +
+      contentSVG(p, { live: true }).markup;
+    emptyMsg.hidden = model.nodes.length > 0;
+    $("fk-zoom").textContent = Math.round(zoom * 100) + "%";
+    $("fk-undo").disabled = hi <= 0;
+    $("fk-redo").disabled = hi >= hist.length - 1;
+    $("fk-connect").setAttribute("aria-pressed", connectMode ? "true" : "false");
+    updatePalette();
+    updateStats();
+    updateHint();
+  }
+  function updatePalette() {
+    palBox.querySelectorAll(".fk-pal").forEach(function (b) {
+      var pid = b.dataset.pid;
+      b.classList.toggle("placed", !byPid[pid].blank && model.nodes.some(function (n) { return n.pid === pid; }));
+    });
+  }
+  function updateStats() {
+    var agents = model.nodes.filter(function (n) { return n.kind === "agent"; }).length;
+    var a = $("fk-agents");
+    a.textContent = "Agents: " + agents + " (max 5)";
+    a.className = "fk-stat" + (agents > 5 ? " bad" : agents === 5 ? " ok" : "");
+    var present = HELPERS.filter(function (h) {
+      return model.nodes.some(function (n) { return n.kind === "tool" && (n.title + " " + n.sub).indexOf(h) >= 0; });
+    });
+    var missing = HELPERS.filter(function (h) { return present.indexOf(h) < 0; });
+    var hEl = $("fk-helpers");
+    hEl.textContent = "Helpers shown: " + present.length + " / 7";
+    hEl.className = "fk-stat" + (present.length === 7 ? " ok" : "");
+    hEl.title = missing.length ? "Not on a tool yet: " + missing.join(", ") : "All seven required helpers are on a tool";
+  }
+  function updateHint() {
+    hint.classList.toggle("flash", !!flashMsg);
+    if (flashMsg) { hint.textContent = flashMsg; return; }
+    if (connectMode) hint.textContent = connectFrom
+      ? "Now click the box the arrow goes to. Esc stops connecting."
+      : "Click the box the arrow starts from. Esc stops connecting.";
+    else hint.textContent = "Drag boxes to move them · drag empty space to scroll · C connects · Delete removes";
+  }
+  function flash(msg) {
+    flashMsg = msg;
+    updateHint();
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashMsg = ""; updateHint(); }, 3500);
+  }
+
+  function buildPalette() {
+    palBox.innerHTML = PALETTE.map(function (g) {
+      return '<div class="fk-group"><h4>' + esc(g.group) + "</h4>" + g.items.map(function (it) {
+        var small = it.owner ? it.owner + " · " + it.sub : (it.small || it.sub || "");
+        return '<button type="button" class="fk-pal" data-pid="' + it.pid + '"><span class="shape ' + KINDS[it.kind].icon + '"></span>' +
+          '<span class="t"><b>' + esc(it.title) + "</b>" + (small ? "<small>" + esc(small) + "</small>" : "") + "</span>" +
+          '<span class="done" title="Already on the canvas">✓</span></button>';
+      }).join("") + "</div>";
+    }).join("");
+  }
+
+  // ---------- Inspector (edit the selected box or arrow) ----------
+  function renderInspector() {
+    if (!sel) { insp.hidden = true; insp.innerHTML = ""; return; }
+    insp.hidden = false;
+    if (sel.type === "node") {
+      var n = nodeById(sel.id);
+      if (!n) { sel = null; return renderInspector(); }
+      insp.innerHTML = '<div class="fk-insp-head">Selected box</div>' +
+        '<label>Shape<select data-f="kind">' + Object.keys(KINDS).map(function (k) {
+          return '<option value="' + k + '">' + KINDS[k].label + "</option>"; }).join("") + "</select></label>" +
+        '<label>Main text<textarea data-f="title" rows="2"></textarea></label>' +
+        '<label>Detail (role, helper, purpose)<textarea data-f="sub" rows="2"></textarea></label>' +
+        '<label>Width<input type="range" data-f="w" min="120" max="380" step="10"></label>' +
+        '<div class="fk-row"><button type="button" data-act="connect">Connect from here</button>' +
+        '<button type="button" data-act="dup">Duplicate</button><button type="button" data-act="del" class="danger">Delete</button></div>';
+      insp.querySelector('[data-f="kind"]').value = n.kind;
+      insp.querySelector('[data-f="title"]').value = n.title;
+      insp.querySelector('[data-f="sub"]').value = n.sub;
+      insp.querySelector('[data-f="w"]').value = n.w || KINDS[n.kind].w;
+    } else {
+      var e = edgeById(sel.id);
+      if (!e) { sel = null; return renderInspector(); }
+      insp.innerHTML = '<div class="fk-insp-head">Selected arrow</div>' +
+        '<label>Label (the data it carries)<input type="text" data-f="label" placeholder="e.g. order lines + request date"></label>' +
+        '<label>Arrow<select data-f="style"><option value="arrow">One way →</option><option value="both">Both ways ↔</option><option value="line">No arrowhead</option></select></label>' +
+        '<label class="chk"><input type="checkbox" data-f="dashed"> Dashed line</label>' +
+        '<div class="fk-row"><button type="button" data-act="rev">Reverse</button><button type="button" data-act="del" class="danger">Delete</button></div>';
+      insp.querySelector('[data-f="label"]').value = e.label;
+      insp.querySelector('[data-f="style"]').value = e.style;
+      insp.querySelector('[data-f="dashed"]').checked = !!e.dashed;
+    }
+  }
+  function applyField(t) {
+    var f = t.dataset.f;
+    if (!f || !sel) return;
+    var obj = sel.type === "node" ? nodeById(sel.id) : edgeById(sel.id);
+    if (!obj) return;
+    if (f === "w") obj.w = Number(t.value);
+    else if (f === "dashed") obj.dashed = t.checked;
+    else obj[f] = t.value;
+    render();
+  }
+  insp.addEventListener("input", function (e) { applyField(e.target); });
+  insp.addEventListener("change", function (e) {
+    applyField(e.target);
+    commit();
+    if (e.target.dataset.f === "kind") renderInspector();
+  });
+  insp.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b || !sel) return;
+    var act = b.dataset.act;
+    if (act === "del") deleteSelection();
+    else if (act === "dup") {
+      var copy = JSON.parse(JSON.stringify(nodeById(sel.id)));
+      copy.id = newId("n"); copy.x += 30; copy.y += 30;
+      model.nodes.push(copy);
+      select({ type: "node", id: copy.id });
+      commit();
+    } else if (act === "connect") {
+      connectMode = true; connectFrom = sel.id; render();
+    } else if (act === "rev") {
+      var ed = edgeById(sel.id), tmp = ed.from;
+      ed.from = ed.to; ed.to = tmp;
+      render(); commit();
+    }
+  });
+
+  function select(s) { sel = s; renderInspector(); render(); }
+  function deleteSelection() {
+    if (!sel) return;
+    if (sel.type === "node") {
+      var id = sel.id;
+      model.nodes = model.nodes.filter(function (n) { return n.id !== id; });
+      model.edges = model.edges.filter(function (e) { return e.from !== id && e.to !== id; });
+    } else {
+      var eid = sel.id;
+      model.edges = model.edges.filter(function (e) { return e.id !== eid; });
+    }
+    select(null);
+    commit();
+  }
+  function setConnect(on) { connectMode = on; connectFrom = null; render(); }
+
+  // ---------- History and saving ----------
+  function persist(s) { try { localStorage.setItem(STORE_KEY, s); } catch (err) { /* storage blocked: keep working */ } }
+  function commit() {
+    var s = JSON.stringify(model);
+    if (s === hist[hi]) return;
+    hist = hist.slice(0, hi + 1);
+    hist.push(s);
+    if (hist.length > 150) hist.shift();
+    hi = hist.length - 1;
+    persist(s);
+    render();
+  }
+  function restore(s) {
+    model = JSON.parse(s);
+    if (sel && !(sel.type === "node" ? nodeById(sel.id) : edgeById(sel.id))) sel = null;
+    connectFrom = null;
+    renderInspector(); render(); persist(s);
+  }
+  function undo() { if (hi > 0) { hi--; restore(hist[hi]); } }
+  function redo() { if (hi < hist.length - 1) { hi++; restore(hist[hi]); } }
+
+  // Accept only well-formed data from storage or an opened file.
+  function sanitize(obj) {
+    if (!obj || !Array.isArray(obj.nodes) || !Array.isArray(obj.edges)) return null;
+    var maxSeq = 0, ids = {};
+    function num(id) { var m = /(\d+)$/.exec(id); if (m) maxSeq = Math.max(maxSeq, Number(m[1])); }
+    var nodes = obj.nodes.filter(function (n) { return n && typeof n.id === "string"; }).map(function (n) {
+      ids[n.id] = true; num(n.id);
+      return { id: n.id, pid: typeof n.pid === "string" ? n.pid : null, kind: KINDS[n.kind] ? n.kind : "note",
+        title: String(n.title || ""), sub: String(n.sub || ""), x: clamp(Number(n.x) || 0, 0, CW - 100),
+        y: clamp(Number(n.y) || 0, 0, CH - 60), w: n.w ? clamp(Number(n.w), 120, 380) : undefined };
+    });
+    var edges = obj.edges.filter(function (e) { return e && ids[e.from] && ids[e.to] && typeof e.id === "string"; }).map(function (e) {
+      num(e.id);
+      return { id: e.id, from: e.from, to: e.to, label: String(e.label || ""),
+        style: ["arrow", "both", "line"].indexOf(e.style) >= 0 ? e.style : "arrow", dashed: !!e.dashed };
+    });
+    return { nodes: nodes, edges: edges, seq: Math.max(Number(obj.seq) || 1, maxSeq + 1) };
+  }
+
+  // ---------- Adding boxes ----------
+  function visibleCenter() {
+    if (!canvasBox.clientWidth) return { x: 400, y: 300 };
+    return { x: (canvasBox.scrollLeft + canvasBox.clientWidth / 2) / zoom, y: (canvasBox.scrollTop + canvasBox.clientHeight / 2) / zoom };
+  }
+  palBox.addEventListener("click", function (e) {
+    var b = e.target.closest(".fk-pal");
+    if (!b) return;
+    var it = byPid[b.dataset.pid], c = visibleCenter(), off = (addCount++ % 6) * 24;
+    var n = { id: newId("n"), pid: it.blank ? null : it.pid, kind: it.kind, title: it.title, sub: it.sub || "",
+      x: snap(clamp(c.x - KINDS[it.kind].w / 2 - 60 + off, 0, CW - 300)), y: snap(clamp(c.y - 80 + off, 0, CH - 150)) };
+    model.nodes.push(n);
+    if (connectMode) setConnect(false);
+    select({ type: "node", id: n.id });
+    commit();
+  });
+
+  // ---------- Pointer: select, drag, connect, pan ----------
+  function svgPoint(e) {
+    var r = svg.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom };
+  }
+  svg.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    // Leaving a text field commits what was typed before the canvas acts.
+    if (document.activeElement && insp.contains(document.activeElement)) document.activeElement.blur();
+    var t = e.target.closest("[data-node],[data-edge]");
+    var p = svgPoint(e);
+    if (t && t.dataset.node) {
+      var n = nodeById(t.dataset.node);
+      if (connectMode) {
+        if (!connectFrom) { connectFrom = n.id; render(); }
+        else if (connectFrom !== n.id) {
+          var ed = { id: newId("e"), from: connectFrom, to: n.id, label: "", style: "arrow", dashed: false };
+          model.edges.push(ed);
+          connectFrom = null;
+          sel = { type: "edge", id: ed.id };
+          renderInspector();
+          commit();
+        }
+        e.preventDefault();
+        return;
+      }
+      select({ type: "node", id: n.id });
+      drag = { id: n.id, dx: p.x - n.x, dy: p.y - n.y, moved: false };
+    } else if (t && t.dataset.edge) {
+      select({ type: "edge", id: t.dataset.edge });
+    } else {
+      if (sel) select(null);
+      if (connectMode && connectFrom) { connectFrom = null; render(); }
+      pan = { x: e.clientX, y: e.clientY, sl: canvasBox.scrollLeft, st: canvasBox.scrollTop };
+      canvasBox.classList.add("panning");
+    }
+    svg.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  svg.addEventListener("pointermove", function (e) {
+    if (drag) {
+      var n = nodeById(drag.id), p = svgPoint(e);
+      var nx = snap(clamp(p.x - drag.dx, 0, CW - 100)), ny = snap(clamp(p.y - drag.dy, 0, CH - 60));
+      if (nx !== n.x || ny !== n.y) { n.x = nx; n.y = ny; drag.moved = true; render(); }
+    } else if (pan) {
+      canvasBox.scrollLeft = pan.sl - (e.clientX - pan.x);
+      canvasBox.scrollTop = pan.st - (e.clientY - pan.y);
+    }
+  });
+  function endPointer() {
+    if (drag && drag.moved) commit();
+    drag = null; pan = null;
+    canvasBox.classList.remove("panning");
+  }
+  svg.addEventListener("pointerup", endPointer);
+  svg.addEventListener("pointercancel", endPointer);
+  svg.addEventListener("dblclick", function (e) {
+    var t = e.target.closest("[data-node],[data-edge]");
+    if (!t) return;
+    var f = insp.querySelector(t.dataset.node ? '[data-f="title"]' : '[data-f="label"]');
+    if (f) { f.focus(); f.select(); }
+  });
+
+  // ---------- Keyboard ----------
+  document.addEventListener("keydown", function (e) {
+    if (panel.hidden) return;
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if (typing) { if (e.key === "Escape") e.target.blur(); return; }
+    if (e.ctrlKey || e.metaKey) {
+      var k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { undo(); e.preventDefault(); }
+      else if (k === "y" || (k === "z" && e.shiftKey)) { redo(); e.preventDefault(); }
+      return;
+    }
+    if (e.altKey) return;
+    if (e.key === "Delete" || e.key === "Backspace") { if (sel) { deleteSelection(); e.preventDefault(); } }
+    else if (e.key === "c" || e.key === "C") setConnect(!connectMode);
+    else if (e.key === "Escape") {
+      if (connectMode) setConnect(false);
+      else if (sel) select(null);
+      else if (root.classList.contains("full")) toggleFull();
+    }
+  });
+
+  // ---------- Toolbar ----------
+  $("fk-connect").addEventListener("click", function () { setConnect(!connectMode); });
+  $("fk-undo").addEventListener("click", undo);
+  $("fk-redo").addEventListener("click", redo);
+  function setZoom(z) {
+    var c = visibleCenter();
+    zoom = clamp(Math.round(z * 10) / 10, 0.4, 1.6);
+    render();
+    canvasBox.scrollLeft = c.x * zoom - canvasBox.clientWidth / 2;
+    canvasBox.scrollTop = c.y * zoom - canvasBox.clientHeight / 2;
+  }
+  $("fk-zin").addEventListener("click", function () { setZoom(zoom + 0.1); });
+  $("fk-zout").addEventListener("click", function () { setZoom(zoom - 0.1); });
+  function toggleFull() {
+    var on = root.classList.toggle("full");
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    $("fk-full").textContent = on ? "Exit full screen" : "Full screen";
+  }
+  $("fk-full").addEventListener("click", toggleFull);
+  $("fk-clear").addEventListener("click", function () {
+    if (!model.nodes.length && !model.edges.length) return;
+    if (!confirm("Remove everything from the canvas? You can undo this with Ctrl+Z.")) return;
+    model = { nodes: [], edges: [], seq: model.seq };
+    select(null);
+    commit();
+  });
+
+  function download(blob, name) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  // Draws the diagram (light colours, cropped to the content, 2x scale) and hands back a PNG blob.
+  function makePNG(done, fail) {
+    if (!model.nodes.length) { fail("Add something to the canvas first."); return; }
+    var c = contentSVG(LIGHT, { live: false });
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    model.nodes.forEach(function (n) {
+      var L = c.layouts[n.id];
+      minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + L.w); maxY = Math.max(maxY, n.y + L.h);
+    });
+    var pad = 40, vx = minX - pad, vy = minY - pad, vw = maxX - minX + pad * 2, vh = maxY - minY + pad * 2, scale = 2;
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + vw * scale + '" height="' + vh * scale + '" viewBox="' +
+      vx + " " + vy + " " + vw + " " + vh + '">' + defsSVG(LIGHT, false) +
+      '<rect x="' + vx + '" y="' + vy + '" width="' + vw + '" height="' + vh + '" fill="#ffffff"/>' + c.markup + "</svg>";
+    var img = new Image();
+    img.onload = function () {
+      var cv = document.createElement("canvas");
+      cv.width = vw * scale; cv.height = vh * scale;
+      cv.getContext("2d").drawImage(img, 0, 0);
+      cv.toBlob(function (b) { if (b) done(b); else fail("Couldn't create the image."); }, "image/png");
+    };
+    img.onerror = function () { fail("Couldn't create the image."); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+  }
+  $("fk-png").addEventListener("click", function () {
+    makePNG(function (b) { download(b, "agent-workflow.png"); flash("Downloaded agent-workflow.png"); }, flash);
+  });
+  $("fk-copy").addEventListener("click", function () {
+    if (!navigator.clipboard || !window.ClipboardItem) { flash("This browser can't copy images here. Use Download PNG."); return; }
+    if (!model.nodes.length) { flash("Add something to the canvas first."); return; }
+    // Pass a promise so the copy keeps the click's permission while the image is drawn.
+    var blobPromise = new Promise(function (resolve, reject) { makePNG(resolve, function (m) { reject(new Error(m)); }); });
+    navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]).then(
+      function () { flash("Image copied. Paste it into the chat."); },
+      function () { flash("Copying was blocked here. Use Download PNG instead."); });
+  });
+  $("fk-save").addEventListener("click", function () {
+    download(new Blob([JSON.stringify(model, null, 2)], { type: "application/json" }), "agent-workflow.json");
+    flash("Downloaded agent-workflow.json");
+  });
+  $("fk-open").addEventListener("click", function () { $("fk-file").click(); });
+  $("fk-file").addEventListener("change", function (e) {
+    var file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var m = null;
+      try { m = sanitize(JSON.parse(reader.result)); } catch (err) { m = null; }
+      if (!m) { flash("That file isn't a saved diagram."); return; }
+      model = m;
+      select(null);
+      commit();
+      flash("Opened " + file.name);
+    };
+    reader.readAsText(file);
+  });
+
+  // Redraw when the system switches between light and dark.
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", render);
+  }
+
+  // ---------- Start ----------
+  buildPalette();
+  try {
+    var saved = sanitize(JSON.parse(localStorage.getItem(STORE_KEY) || "null"));
+    if (saved) model = saved;
+  } catch (err) { /* nothing saved, or storage blocked */ }
+  hist = [JSON.stringify(model)];
+  hi = 0;
+  renderInspector();
+  render();
+})();
 </script>
