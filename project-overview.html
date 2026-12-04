@@ -580,7 +580,7 @@ ol.qs { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 <script type="text/markdown" id="src-todo">
 # To-Do: Beaver's Choice Multi-Agent Project
 
-Status as of 2026-12-01. Tick each box as you finish it. Rubric items are in brackets, e.g. **[2.2]**.
+Status as of 2026-12-04. Tick each box as you finish it. Rubric items are in brackets, e.g. **[2.2]**.
 Time estimates assume you're new to agents. Debugging the LLM usually takes longer than writing the code.
 
 **Total estimate: about 19–29 hours** (about 15–23 for the required work, plus 4–6 for the Business advisor).
@@ -594,10 +594,12 @@ Time estimates assume you're new to agents. Debugging the LLM usually takes long
 | ✅ | Environment: venv at `~/.venvs/beaver` with pandas, SQLAlchemy, openai, python-dotenv, smolagents |
 | ✅ | Milestone 1: starter code read, the database was built once (`munder_difflin.db` exists) |
 | ✅ | Architecture chosen (option 9): Orchestrator + Inventory + Quote + Sales, then Business advisor (5th agent). Recorded in CLAUDE.md §5 |
-| ⏳ | Milestone 2: workflow diagram not drawn yet |
+| ✅ | Milestone 2 (part): tools for all 5 agents (incl. Business advisor), the 7-helper check, and the arrow labels for the diagram, in `design_notes.md` |
+| ✅ | Milestone 2 quiz: 9 questions answered (see session notes) |
+| ⏳ | Milestone 2: business rules and the workflow diagram still to do |
 | ⬜ | Everything below the `YOUR MULTI AGENT STARTS HERE` banner is still empty |
 
-**Progress: about 10% of the project.** Setup, reading the starter code and choosing the team are done;
+**Progress: about 13% of the project.** Setup, the starter code, the team and the tool design are done;
 no code has been written yet, and coding is most of the remaining work.
 
 ### Last session (2026-12-01)
@@ -607,18 +609,29 @@ no code has been written yet, and coding is most of the remaining work.
 - Compared 10 possible agent teams and chose option 9, recorded in CLAUDE.md §5.
 - Made this to-do list and added it as a tab on `project-overview.html`.
 
-**Pick up here next time:** Section 1, list the tools for each agent.
+### Session 2026-12-04
+
+- Wrote the tool list for Inventory, Quote and Sales in `design_notes.md`, with the 7-helper check (all covered on paper).
+- Added the Business advisor's tools (`design_notes.md` §5): read-only, advice is internal, runs once at the end of the test run.
+- Added the data passed along each diagram arrow (`design_notes.md` §8). The request date goes on every arrow.
+- Checked how the Flow kit saves: browser storage, plus "Link file…" to save to `agent-workflow.json` so nothing is lost on shutdown.
+- Milestone 2 quiz (9 questions). Solid: role separation, which events change cash, why `record_sale` checks stock.
+  Learned: an unknown item name gives stock 0 silently; a missing date makes the model guess one; the orchestrator
+  sees only each worker's `name`/`description` and final answer, so every task message must carry the date and all details;
+  what must never appear in a customer reply (RUBRIC 4.1).
+
+**Pick up here next time:** Section 1, decide the business rules (`design_notes.md` §6).
 
 ---
 
 ## 1. Finish the design and draw the diagram (Milestone 2): 2–3 h
 
-- [ ] List every tool for each agent: name, one-line purpose, and which starter helper it wraps. *(45 min)*
+- [x] List every tool for each agent: name, one-line purpose, and which starter helper it wraps. *(45 min)*
   - Inventory: stock check, all inventory, **name matching**, delivery date, restock order
   - Quote: price lookup, quote history search, discount calculation
   - Sales: record sale, cash balance, financial report summary (keep this here so `generate_financial_report` is covered even if the advisor is never built)
-  - Business advisor (later): sales/transaction analysis
-- [ ] Check that all seven helpers appear in at least one tool. **[2.2]** *(10 min)*
+  - Business advisor (later): sales/transaction analysis (tools designed in `design_notes.md` §5)
+- [x] Check that all seven helpers appear in at least one tool. **[2.2]** *(10 min)*
 - [ ] Decide your business rules and write them down: discount tiers, markup (or none), reorder rule. *(30 min)*
 - [ ] Draw the first version in draw.io or Excalidraw (use the "Flow kit" tab in `project-overview.html`). *(1–1.5 h)* **[1.1, 1.2]**
   - Every agent, its tools, each tool's purpose and helper, and arrows showing the data passed (including the request date)
@@ -685,7 +698,7 @@ Only start once Section 6 passes.
 - [ ] `design_notes.txt` (or `README.txt`)
 - [ ] `test_results.csv` from a full run
 
-**Next step:** Section 1, list the tools for each agent.
+**Next step:** Section 1, decide the business rules (discount tiers, markup, reorder rule) in `design_notes.md` §6.
 </script>
 <script type="text/markdown" id="src-claude">
 # CLAUDE.md: Beaver's Choice Paper Company, Multi-Agent System
